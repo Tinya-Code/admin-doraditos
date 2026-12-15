@@ -42,3 +42,8 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# GAS & Seed credentials / cache
+api/.clasp.json
+api/.gas-smoke.env
+scripts/.cloudinary-upload-cache.json

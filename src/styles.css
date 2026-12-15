@@ -1,3 +1,5 @@
-/* You can add global styles to this file, and also import other style files */
+@source '../node_modules/@tinya-code/gas-admin-ui/fesm2022';
 
 @import 'tailwindcss';
+@import './styles/theme.css';
+@import './styles/base.css';

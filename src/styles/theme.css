@@ -1,0 +1,17 @@
+@theme {
+  --color-primary: #e53935;
+  --color-neutral: #4b5563;
+  --color-neutral-light: #9ca3af;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f9fafb;
+  --color-danger: #dc2626;
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+  --color-info: #2563eb;
+  --color-accent: #ffca28;
+  --color-accent-text: #7c2d12;
+  --font-display: system-ui, sans-serif;
+  --text-label: 0.875rem;
+  --text-help: 0.75rem;
+  --text-section: 1.125rem;
+}

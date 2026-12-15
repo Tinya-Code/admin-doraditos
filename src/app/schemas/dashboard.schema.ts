@@ -1,0 +1,76 @@
+import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
+
+export const dashboardSchema: ResourceSchema = {
+  id: 'dashboard',
+  label: 'Panel',
+  labelPlural: 'Dashboard',
+  kind: 'dashboard',
+  uiViews: {
+    overview: { type: 'dashboard' },
+  },
+  endpoint: {
+    get: '/admin/dashboard',
+  },
+  keyField: 'id',
+  titleField: 'label',
+  listColumns: [],
+  fields: [],
+  widgets: [
+    {
+      type: 'metric-card',
+      key: 'totalCategories',
+      label: 'Categorías',
+      hint: 'Categorías activas en el menú',
+      width: 4,
+      mobileWidth: 6,
+    },
+    {
+      type: 'metric-card',
+      key: 'totalProducts',
+      label: 'Productos',
+      hint: 'Platos visibles en carta',
+      width: 4,
+      mobileWidth: 6,
+    },
+    {
+      type: 'metric-card',
+      key: 'recommendedProducts',
+      label: 'Recomendados',
+      hint: 'Destacados en portada y enlaces',
+      width: 4,
+      mobileWidth: 6,
+    },
+    {
+      type: 'metric-card',
+      key: 'totalCombos',
+      label: 'Combos',
+      hint: 'Combos activos',
+      width: 3,
+      mobileWidth: 6,
+    },
+    {
+      type: 'metric-card',
+      key: 'totalPromotions',
+      label: 'Promociones',
+      hint: 'Promociones vigentes',
+      width: 3,
+      mobileWidth: 6,
+    },
+    {
+      type: 'metric-card',
+      key: 'totalGalleryItems',
+      label: 'Galería',
+      hint: 'Fotos, videos y embeds',
+      width: 3,
+      mobileWidth: 6,
+    },
+    {
+      type: 'metric-card',
+      key: 'totalFlyers',
+      label: 'Flyers',
+      hint: 'Anuncios en modal',
+      width: 3,
+      mobileWidth: 6,
+    },
+  ],
+};

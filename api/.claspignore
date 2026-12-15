@@ -1,0 +1,7 @@
+# Sólo se empuja el manifiesto y el código GAS (README/PLAN/.git quedan fuera)
+**/**
+!appsscript.json
+!**/*.js
+!**/*.html
+# __tests__/ usa import/export de ES modules — NO es código GAS
+__tests__/**

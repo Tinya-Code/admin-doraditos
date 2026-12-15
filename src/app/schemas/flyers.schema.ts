@@ -1,0 +1,101 @@
+import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
+
+export const flyersSchema: ResourceSchema = {
+  id: 'flyers',
+  label: 'Flyers',
+  labelPlural: 'Flyers',
+  kind: 'singleton',
+  uiViews: {
+    settings: { type: 'form' },
+  },
+  endpoint: {
+    get: '/admin/flyers',
+    update: '/admin/flyers',
+  },
+  keyField: 'key',
+  titleField: 'enabled',
+  listColumns: [],
+  layout: {
+    mode: 'sections',
+    sections: [
+      { id: 'config', label: 'Configuración del modal' },
+      { id: 'items', label: 'Flyers promocionales' },
+    ],
+  },
+  fields: [
+    {
+      type: 'boolean',
+      key: 'enabled',
+      label: 'Modal habilitado',
+      required: true,
+      default: true,
+      section: 'config',
+      width: 4,
+    },
+    {
+      type: 'number',
+      key: 'delay_seconds',
+      label: 'Retraso (segundos)',
+      required: true,
+      default: 5,
+      validators: { min: 0 },
+      section: 'config',
+      width: 4,
+    },
+    {
+      type: 'boolean',
+      key: 'show_once_per_session',
+      label: 'Mostrar una vez por sesión',
+      required: true,
+      default: true,
+      section: 'config',
+      width: 4,
+    },
+    {
+      type: 'list',
+      key: 'items',
+      label: 'Anuncios',
+      section: 'items',
+      width: 12,
+      itemFields: [
+        {
+          type: 'slug',
+          key: 'id',
+          label: 'ID',
+          from: 'title',
+          required: true,
+          width: 4,
+        },
+        {
+          type: 'text',
+          key: 'title',
+          label: 'Título',
+          required: true,
+          validators: { maxLength: 120 },
+          width: 4,
+        },
+        {
+          type: 'text',
+          key: 'link',
+          label: 'Enlace destino (opcional)',
+          validators: { maxLength: 300 },
+          width: 4,
+        },
+        {
+          type: 'image',
+          key: 'image',
+          label: 'Imagen del flyer',
+          required: true,
+          width: 12,
+        },
+        {
+          type: 'text',
+          key: 'alt',
+          label: 'Texto alternativo (ALT)',
+          validators: { maxLength: 160 },
+          width: 12,
+        },
+      ],
+    },
+  ],
+};
