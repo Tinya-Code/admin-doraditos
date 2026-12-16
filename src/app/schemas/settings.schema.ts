@@ -139,8 +139,28 @@ export const settingsSchema: ResourceSchema = {
       width: 12,
       fields: [
         { type: 'boolean', key: 'enabled', label: 'Delivery habilitado', required: true, default: true, width: 4 },
-        { type: 'currency', key: 'fee', label: 'Tarifa base de envío', required: true, default: 0, validators: { min: 0 }, width: 4 },
-        { type: 'boolean', key: 'charge_delivery', label: 'Cobrar costo de envío', required: true, default: true, width: 4 },
+        {
+          type: 'currency',
+          key: 'fee',
+          label: 'Tarifa base de envío',
+          required: true,
+          default: 0,
+          validators: { min: 0 },
+          visibleWhen: [
+            { field: 'enabled', operator: 'eq', value: true },
+            { field: 'charge_delivery', operator: 'eq', value: true },
+          ],
+          width: 4,
+        },
+        {
+          type: 'boolean',
+          key: 'charge_delivery',
+          label: 'Cobrar costo de envío',
+          required: true,
+          default: true,
+          visibleWhen: { field: 'enabled', operator: 'eq', value: true },
+          width: 4,
+        },
       ],
     },
     {

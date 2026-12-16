@@ -21,6 +21,20 @@ export const productsSchema: ResourceSchema = {
   titleField: 'name',
   search: ['name', 'id'],
   filters: [
+    // Opciones fijas: si se agregan categorías, mantenerlas a mano aquí
+    // (mismos ids que `menu.json` del storefront).
+    {
+      key: 'category_id',
+      label: 'Categoría',
+      type: 'select',
+      options: [
+        { value: 'cat-pollo-brasa', label: 'POLLO A LA BRASA' },
+        { value: 'cat-frituras', label: 'FRITURAS' },
+        { value: 'cat-platos-carta', label: 'PLATOS A LA CARTA' },
+        { value: 'cat-chaufas', label: 'CHAUFAS' },
+        { value: 'cat-bebidas', label: 'BEBIDAS' },
+      ],
+    },
     { key: 'is_recommended', label: 'Recomendado', type: 'boolean' },
     { key: 'is_hidden', label: 'Oculto', type: 'boolean' },
     { key: 'active', label: 'Activo', type: 'boolean' },
@@ -81,6 +95,9 @@ export const productsSchema: ResourceSchema = {
       label: 'Precio base',
       required: true,
       default: 0,
+      // Excluyente con los rangos por tamaño: si `price_range_entries` tiene
+      // filas, el back ignora `price` (public-storefront.js → min_price).
+      visibleWhen: { field: 'price_range_entries', operator: 'empty' },
       validators: { min: 0 },
       section: 'general',
       width: 6,
