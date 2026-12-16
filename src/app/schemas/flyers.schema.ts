@@ -2,8 +2,8 @@ import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
 
 export const flyersSchema: ResourceSchema = {
   id: 'flyers',
-  label: 'Flyers',
-  labelPlural: 'Flyers',
+  label: 'Anuncio emergente',
+  labelPlural: 'Anuncios emergentes',
   kind: 'singleton',
   uiViews: {
     settings: { type: 'form' },
@@ -18,15 +18,15 @@ export const flyersSchema: ResourceSchema = {
   layout: {
     mode: 'sections',
     sections: [
-      { id: 'config', label: 'Configuración del modal' },
-      { id: 'items', label: 'Flyers promocionales' },
+      { id: 'config', label: 'Comportamiento al entrar' },
+      { id: 'items', label: 'Lista de anuncios' },
     ],
   },
   fields: [
     {
       type: 'boolean',
       key: 'enabled',
-      label: 'Modal habilitado',
+      label: 'Mostrar ventana emergente',
       required: true,
       default: true,
       section: 'config',
@@ -35,7 +35,7 @@ export const flyersSchema: ResourceSchema = {
     {
       type: 'number',
       key: 'delay_seconds',
-      label: 'Retraso (segundos)',
+      label: 'Segundos antes de aparecer',
       required: true,
       default: 5,
       validators: { min: 0 },
@@ -45,7 +45,7 @@ export const flyersSchema: ResourceSchema = {
     {
       type: 'boolean',
       key: 'show_once_per_session',
-      label: 'Mostrar una vez por sesión',
+      label: 'Mostrar solo una vez por visita',
       required: true,
       default: true,
       section: 'config',
@@ -54,14 +54,14 @@ export const flyersSchema: ResourceSchema = {
     {
       type: 'list',
       key: 'items',
-      label: 'Anuncios',
+      label: 'Anuncios promocionales',
       section: 'items',
       width: 12,
       itemFields: [
         {
           type: 'slug',
           key: 'id',
-          label: 'ID',
+          label: 'Identificador',
           from: 'title',
           required: true,
           width: 4,
@@ -69,7 +69,7 @@ export const flyersSchema: ResourceSchema = {
         {
           type: 'text',
           key: 'title',
-          label: 'Título',
+          label: 'Título del anuncio',
           required: true,
           validators: { maxLength: 120 },
           width: 4,
@@ -77,21 +77,22 @@ export const flyersSchema: ResourceSchema = {
         {
           type: 'text',
           key: 'link',
-          label: 'Enlace destino (opcional)',
+          label: 'Enlace al hacer clic (opcional)',
+          placeholder: 'Ej. /menu o whatsapp',
           validators: { maxLength: 300 },
           width: 4,
         },
         {
           type: 'image',
           key: 'image',
-          label: 'Imagen del flyer',
+          label: 'Imagen del anuncio',
           required: true,
           width: 12,
         },
         {
           type: 'text',
           key: 'alt',
-          label: 'Texto alternativo (ALT)',
+          label: 'Descripción de la imagen',
           validators: { maxLength: 160 },
           width: 12,
         },

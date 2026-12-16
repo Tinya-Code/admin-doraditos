@@ -54,24 +54,6 @@ REGISTRY.endpoints.publicFlyers = {
   since: '1.0',
 };
 
-REGISTRY.endpoints.publicTheme = {
-  route: '/public/theme',
-  method: 'GET',
-  access: 'public',
-  limits: '120/min',
-  handler: 'handlePublicTheme',
-  since: '1.0',
-};
-
-REGISTRY.endpoints.publicLanding = {
-  route: '/public/landing',
-  method: 'GET',
-  access: 'public',
-  limits: '120/min',
-  handler: 'handlePublicLanding',
-  since: '1.0',
-};
-
 REGISTRY.endpoints.publicEnlaces = {
   route: '/public/enlaces',
   method: 'GET',

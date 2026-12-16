@@ -262,234 +262,38 @@ export async function transformFlyers(rawFlyers, resolveImage) {
   };
 }
 
-export async function transformTheme(rawTheme, resolveImage) {
-  const t = rawTheme?.data ?? rawTheme ?? {};
-  const page = t.page ?? {};
-  const brand = t.brand ?? {};
-  const share = t.share ?? {};
-  const headerLayout = t.header?.layout ?? {};
-  const headerActions = t.header?.actions ?? [];
-
-  const decorations = [];
-  for (const [blockId, decList] of Object.entries(t.blocks ?? {})) {
-    (decList ?? []).forEach((dec, idx) => {
-      decorations.push({ blockId, dec, idx });
-    });
-  }
-
-  const resolvedDecorations = [];
-  for (const { blockId, dec, idx } of decorations) {
-    if (dec.type === 'group') {
-      const groupKey = `${blockId}-${dec.slot ?? 'left'}-${idx}`;
-      for (const img of dec.images ?? []) {
-        resolvedDecorations.push({
-          block_id: blockId,
-          slot: dec.slot ?? 'left',
-          type: 'group',
-          group_key: groupKey,
-          src: img.src ? await resolveImage(img.src, 'theme') : '',
-          alt: img.alt ?? '',
-          css_class: img.class ?? '',
-          container_class: dec.containerClass ?? '',
-          animation: img.animation ?? '',
-          attrs_json: '',
-          rail_items_json: '',
-        });
-      }
-      continue;
-    }
-
-    if (dec.type === 'rail') {
-      resolvedDecorations.push({
-        block_id: blockId,
-        slot: dec.slot ?? 'left',
-        type: 'rail',
-        group_key: '',
-        src: '',
-        alt: '',
-        css_class: '',
-        container_class: dec.containerClass ?? '',
-        animation: '',
-        attrs_json: dec.attrs ? JSON.stringify(dec.attrs) : '',
-        rail_items_json: JSON.stringify(dec.items ?? []),
-      });
-      continue;
-    }
-
-    resolvedDecorations.push({
-      block_id: blockId,
-      slot: dec.slot ?? 'right',
-      type: 'image',
-      group_key: '',
-      src: dec.src ? await resolveImage(dec.src, 'theme') : '',
-      alt: dec.alt ?? '',
-      css_class: dec.class ?? '',
-      container_class: dec.containerClass ?? '',
-      animation: dec.animation ?? '',
-      attrs_json: dec.attrs ? JSON.stringify(dec.attrs) : '',
-      rail_items_json: '',
-    });
-  }
-
-  return {
-    page: {
-      background: page.background ? await resolveImage(page.background, 'theme') : '',
-      header_bg: page.header_bg ? await resolveImage(page.header_bg, 'theme') : '',
-      footer_bg: page.footer_bg ? await resolveImage(page.footer_bg, 'theme') : '',
-    },
-    brand: {
-      logo_url: brand.logo_url ? await resolveImage(brand.logo_url, 'theme') : '',
-    },
-    share: {
-      title: share.title ?? '',
-      text: share.text ?? '',
-      label: share.label ?? 'Compartir',
-      button_title: share.button_title ?? 'Compartir este menú',
-    },
-    header_layout: {
-      logo_position: headerLayout.logo_position ?? 'left',
-      show_name: Boolean(headerLayout.show_name ?? true),
-    },
-    header_actions: headerActions.map((a) => ({
-      type: a.type ?? 'link',
-      href: a.href ?? '',
-      label: a.label ?? '',
-      title: a.title ?? '',
-      icon: a.icon ?? '',
-    })),
-    decorations: resolvedDecorations,
-  };
-}
-
-export async function transformLanding(rawLanding, resolveImage) {
-  const rawBlocks = Array.isArray(rawLanding?.blocks) ? rawLanding.blocks : [];
-  const heroBlock = rawBlocks.find((b) => b.type === 'hero') ?? {};
-  const heroVideo = heroBlock.background_video ?? {};
-  const scrollReveal = heroBlock.scroll_reveal ?? {};
-  const waCta = heroBlock.cta_whatsapp ?? {};
-  const menuCta = heroBlock.cta_menu ?? {};
-  const navBlock = rawBlocks.find((b) => b.type === 'nav-cards') ?? {};
-
-  const rawMediaItems = [];
-  for (const b of rawBlocks) {
-    if (b.type === 'media' && Array.isArray(b.items)) {
-      rawMediaItems.push(...b.items);
-    } else if (b.type === 'banner' || b.type === 'flyer' || b.type === 'video') {
-      rawMediaItems.push(b);
-    }
-  }
-
-  const media_items = [];
-  for (const m of rawMediaItems) {
-    media_items.push({
-      id: m.id ?? '',
-      type: m.type ?? 'banner',
-      enabled: Boolean(m.enabled ?? true),
-      layout: m.layout ?? '',
-      image_url: m.image_url ? await resolveImage(m.image_url, 'landing') : '',
-      alt: m.alt ?? '',
-      title: m.title ?? '',
-      description: m.description ?? '',
-      min_height: m.min_height ?? '',
-      cta_label: m.cta_label ?? '',
-      cta_href: m.cta_href ?? '',
-      cta_message: m.cta_message ?? '',
-      cta_target: m.cta_target ?? '',
-      href: m.href ?? '',
-      message: m.message ?? '',
-      target: m.target ?? '',
-      provider: m.provider ?? '',
-      video_id: m.video_id ?? '',
-      caption: m.caption ?? '',
-    });
-  }
-
-  return {
-    meta: {
-      title: rawLanding?.meta?.title ?? '',
-      tagline: rawLanding?.meta?.tagline ?? '',
-      description: rawLanding?.meta?.description ?? '',
-    },
-    hero: {
-      id: heroBlock.id ?? 'hero-main',
-      enabled: Boolean(heroBlock.enabled ?? true),
-      title: heroBlock.title ?? '',
-      tagline: heroBlock.tagline ?? '',
-      show_hours_badge: Boolean(heroBlock.show_hours_badge ?? true),
-      overlay_from: scrollReveal.overlay_from ?? '',
-      overlay_to: scrollReveal.overlay_to ?? '',
-      overlay_range_vh: scrollReveal.overlay_range_vh ?? '',
-    },
-    hero_video: {
-      enabled: Boolean(heroVideo.enabled ?? true),
-      src: heroVideo.src ?? '',
-      type: heroVideo.type ?? 'video/webm',
-      poster: heroVideo.poster ? await resolveImage(heroVideo.poster, 'landing') : '',
-      autoplay: Boolean(heroVideo.autoplay ?? true),
-      loop: Boolean(heroVideo.loop ?? true),
-      muted: Boolean(heroVideo.muted ?? true),
-      preload: heroVideo.preload ?? 'auto',
-    },
-    hero_cta: {
-      whatsapp_enabled: Boolean(waCta.enabled ?? true),
-      whatsapp_label: waCta.label ?? '',
-      whatsapp_href: waCta.href ?? 'whatsapp',
-      whatsapp_message: waCta.message ?? '',
-      menu_enabled: Boolean(menuCta.enabled ?? true),
-      menu_label: menuCta.label ?? '',
-      menu_href: menuCta.href ?? '/menu',
-    },
-    blocks: rawBlocks.map((b) => ({
-      id: b.id ?? '',
-      type: b.type ?? 'banner',
-      enabled: Boolean(b.enabled ?? true),
-      title: b.title ?? '',
-      badge: b.badge ?? '',
-      max_items: b.max_items ?? '',
-      see_all_label: b.see_all_label ?? '',
-      see_all_href: b.see_all_href ?? '',
-      category_filter: b.category_filter ?? '',
-    })),
-    media_items,
-    nav_cards: (navBlock.cards ?? []).map((c) => ({
-      id: c.id ?? '',
-      icon: c.icon ?? '',
-      title: c.title ?? '',
-      description: c.description ?? '',
-      cta_label: c.cta_label ?? '',
-      href: c.href ?? '/',
-    })),
-  };
-}
-
 export async function transformEnlaces(rawEnlaces, resolveImage) {
   const meta = rawEnlaces?.meta ?? {};
   const blocks = [];
 
   for (const b of rawEnlaces?.blocks ?? []) {
+    const type = b.type ?? 'link';
     blocks.push({
       id: b.id ?? '',
-      type: b.type ?? 'link',
+      type,
       enabled: Boolean(b.enabled ?? true),
-      style: b.style ?? '',
+      style: type === 'link' ? (b.style || 'default') : '',
       label: b.label ?? '',
       sublabel: b.sublabel ?? '',
-      icon: b.icon ?? '',
-      color: b.color ?? '',
+      icon: type === 'link' ? (b.icon || 'whatsapp') : '',
+      color: type === 'link' ? (b.color || 'default') : '',
       href: b.href ?? '',
-      target: b.target ?? '',
+      target: type === 'link' ? (b.target || '_self') : '',
       title: b.title ?? '',
       subtitle: b.subtitle ?? '',
       description: b.description ?? '',
       image_url: b.image_url ? await resolveImage(b.image_url, 'enlaces') : '',
-      accent: b.accent ?? '',
+      accent: b.accent ?? (type === 'banner' ? '#ef4444' : ''),
       cta_label: b.cta_label ?? '',
       cta_href: b.cta_href ?? '',
       cta_message: b.cta_message ?? '',
-      filter: b.filter ?? '',
+      filter:
+        type === 'product-carousel'
+          ? b.filter || (b.category_filter ? 'category' : 'recommended')
+          : '',
       category_filter: b.category_filter ?? '',
       max_items: b.max_items ?? '',
-      provider: b.provider ?? '',
+      provider: type === 'video' ? (b.provider || 'tiktok') : '',
       video_id: b.video_id ?? '',
       autoplay: b.autoplay ?? false,
       muted: b.muted ?? false,

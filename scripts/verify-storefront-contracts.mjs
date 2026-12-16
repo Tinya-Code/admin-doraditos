@@ -17,11 +17,9 @@ import {
   transformEnlaces,
   transformFlyers,
   transformGallery,
-  transformLanding,
   transformProducts,
   transformPromotions,
   transformSettings,
-  transformTheme,
 } from './lib/storefront-transformers.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -236,7 +234,7 @@ async function main() {
       user: adminUser,
     });
 
-  // Seed all 10 resources
+  // Seed all 8 API-backed resources
   writeSingleton('settings', await transformSettings(readJson('settings'), mockResolveImage));
   for (const cat of transformCategories(readJson('menu'))) createRow('categories', cat);
   for (const prod of await transformProducts(readJson('menu'), mockResolveImage)) createRow('products', prod);
@@ -244,8 +242,6 @@ async function main() {
   for (const promo of await transformPromotions(readJson('promotions'), mockResolveImage)) createRow('promotions', promo);
   for (const gal of await transformGallery(readJson('gallery'), mockResolveImage)) createRow('gallery', gal);
   writeSingleton('flyers', await transformFlyers(readJson('flyers'), mockResolveImage));
-  writeSingleton('theme', await transformTheme(readJson('theme'), mockResolveImage));
-  writeSingleton('landing', await transformLanding(readJson('landing'), mockResolveImage));
   writeSingleton('enlaces', await transformEnlaces(readJson('enlaces'), mockResolveImage));
 
   // Verify Dashboard
@@ -273,8 +269,6 @@ async function main() {
     ['promotions', globalThis.handlePublicPromotions(), schemasMod.promotionsFileSchema],
     ['gallery', globalThis.handlePublicGallery(), schemasMod.galleryFileSchema],
     ['flyers', globalThis.handlePublicFlyers(), schemasMod.flyersFileSchema],
-    ['theme', globalThis.handlePublicTheme(), schemasMod.themeFileSchema],
-    ['landing', globalThis.handlePublicLanding(), schemasMod.landingFileSchema],
     ['enlaces', globalThis.handlePublicEnlaces(), schemasMod.enlacesFileSchema],
   ];
 
@@ -327,7 +321,7 @@ async function main() {
   }
   console.log('✓ Vercel Deploy Hook checks PASSED (manifest, unconfigured no-op, auto-trigger, cooldown, manual force)');
 
-  console.log('\n✓ ALL 10 writes + handleDashboard + 9 /public/* Zod contracts + Vercel Deploy Hook PASSED!');
+  console.log('\n✓ ALL 8 writes + handleDashboard + 7 /public/* Zod contracts + Vercel Deploy Hook PASSED!');
 }
 
 main().catch((err) => {

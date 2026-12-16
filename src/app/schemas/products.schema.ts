@@ -26,7 +26,7 @@ export const productsSchema: ResourceSchema = {
     { key: 'active', label: 'Activo', type: 'boolean' },
   ],
   listColumns: [
-    { key: 'image_url', label: 'Imagen', format: 'thumbnail' },
+    { key: 'image_url', label: 'Foto', format: 'thumbnail' },
     { key: 'name', label: 'Nombre' },
     { key: 'category_id', label: 'Categoría', format: 'badge' },
     { key: 'price', label: 'Precio', format: 'currency' },
@@ -36,17 +36,17 @@ export const productsSchema: ResourceSchema = {
   layout: {
     mode: 'tabs',
     sections: [
-      { id: 'general', label: 'General' },
-      { id: 'media', label: 'Imagen' },
-      { id: 'pricing', label: 'Precios y rangos' },
-      { id: 'seo', label: 'SEO y estado' },
+      { id: 'general', label: 'Datos principales' },
+      { id: 'media', label: 'Foto' },
+      { id: 'pricing', label: 'Precios por tamaño' },
+      { id: 'seo', label: 'Visibilidad y SEO' },
     ],
   },
   fields: [
     {
       type: 'text',
       key: 'name',
-      label: 'Nombre',
+      label: 'Nombre del plato o bebida',
       required: true,
       validators: { maxLength: 140 },
       section: 'general',
@@ -55,7 +55,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'slug',
       key: 'id',
-      label: 'ID',
+      label: 'Identificador',
       from: 'name',
       lockAfterCreate: true,
       required: true,
@@ -78,8 +78,9 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'currency',
       key: 'price',
-      label: 'Precio base (PEN)',
+      label: 'Precio base',
       required: true,
+      default: 0,
       validators: { min: 0 },
       section: 'general',
       width: 6,
@@ -87,7 +88,8 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'qty_label',
-      label: 'Etiqueta de cantidad',
+      label: 'Texto de porción o cantidad',
+      placeholder: 'Ej. 1/4 pollo + papas',
       validators: { maxLength: 40 },
       section: 'general',
       width: 6,
@@ -95,7 +97,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'slug',
       key: 'slug',
-      label: 'Slug público',
+      label: 'Enlace corto (URL)',
       from: 'name',
       section: 'general',
       width: 6,
@@ -103,7 +105,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'textarea',
       key: 'description',
-      label: 'Descripción',
+      label: 'Descripción o acompañamientos',
       rows: 3,
       validators: { maxLength: 500 },
       section: 'general',
@@ -112,14 +114,14 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'image',
       key: 'image_url',
-      label: 'Imagen del producto',
+      label: 'Foto del producto',
       section: 'media',
       width: 12,
     },
     {
       type: 'text',
       key: 'image_alt',
-      label: 'Texto alternativo (ALT)',
+      label: 'Descripción de la imagen',
       validators: { maxLength: 160 },
       section: 'media',
       width: 6,
@@ -127,7 +129,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'cloudinary_id',
-      label: 'Cloudinary ID (opcional)',
+      label: 'Identificador interno de imagen (avanzado)',
       validators: { maxLength: 160 },
       section: 'media',
       width: 6,
@@ -135,7 +137,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'price_range_id',
-      label: 'ID del rango de precios',
+      label: 'Código del rango de precios',
       validators: { maxLength: 80 },
       section: 'pricing',
       width: 6,
@@ -143,7 +145,8 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'price_range_name',
-      label: 'Nombre del rango',
+      label: 'Título del selector de tamaños',
+      placeholder: 'Ej. Porciones de pollo',
       validators: { maxLength: 120 },
       section: 'pricing',
       width: 6,
@@ -151,7 +154,8 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'units_label_one',
-      label: 'Unidad singular',
+      label: 'Nombre de unidad (singular)',
+      placeholder: 'Ej. porción, pieza',
       validators: { maxLength: 40 },
       section: 'pricing',
       width: 6,
@@ -159,7 +163,8 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'units_label_other',
-      label: 'Unidad plural',
+      label: 'Nombre de unidad (plural)',
+      placeholder: 'Ej. porciones, piezas',
       validators: { maxLength: 40 },
       section: 'pricing',
       width: 6,
@@ -167,7 +172,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'list',
       key: 'price_range_entries',
-      label: 'Opciones de tamaño / cantidad',
+      label: 'Opciones de tamaño o cantidad',
       section: 'pricing',
       width: 12,
       itemFields: [
@@ -176,6 +181,7 @@ export const productsSchema: ResourceSchema = {
           key: 'qty',
           label: 'Cantidad',
           required: true,
+          default: 1,
           validators: { min: 1 },
           width: 3,
         },
@@ -184,20 +190,22 @@ export const productsSchema: ResourceSchema = {
           key: 'price',
           label: 'Precio',
           required: true,
+          default: 0,
           validators: { min: 0 },
           width: 3,
         },
         {
           type: 'text',
           key: 'label',
-          label: 'Etiqueta',
+          label: 'Etiqueta visible',
+          placeholder: 'Ej. Familiar, Personal',
           validators: { maxLength: 80 },
           width: 3,
         },
         {
           type: 'text',
           key: 'bonus',
-          label: 'Bono / extra',
+          label: 'Extra o promoción incluida',
           validators: { maxLength: 80 },
           width: 3,
         },
@@ -206,7 +214,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'boolean',
       key: 'is_recommended',
-      label: 'Recomendado',
+      label: 'Destacar en recomendados',
       required: true,
       default: false,
       section: 'seo',
@@ -215,7 +223,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'boolean',
       key: 'is_hidden',
-      label: 'Oculto en carta',
+      label: 'Ocultar en la carta',
       required: true,
       default: false,
       section: 'seo',
@@ -224,7 +232,7 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'boolean',
       key: 'active',
-      label: 'Activo',
+      label: 'Producto activo',
       required: true,
       default: true,
       section: 'seo',
@@ -233,21 +241,21 @@ export const productsSchema: ResourceSchema = {
     {
       type: 'group',
       key: 'seo',
-      label: 'Metadatos SEO',
+      label: 'Posicionamiento en buscadores (opcional)',
       section: 'seo',
       width: 12,
       fields: [
         {
           type: 'text',
           key: 'title',
-          label: 'Título SEO',
+          label: 'Título para buscadores',
           validators: { maxLength: 160 },
           width: 12,
         },
         {
           type: 'textarea',
           key: 'description',
-          label: 'Descripción SEO',
+          label: 'Descripción para buscadores',
           rows: 3,
           validators: { maxLength: 400 },
           width: 12,

@@ -45,7 +45,7 @@ REGISTRY.resources.gallery = {
     { key: 'media_url', type: 'url', required: false },
     { key: 'poster', type: 'image', required: false },
     { key: 'embed_html', type: 'textarea', required: false, maxLength: 2000 },
-    { key: 'aspect_ratio', type: 'text', required: false, maxLength: 20 },
+    { key: 'aspect_ratio', type: 'select', required: false, enum: 'gallery_aspect_ratios', default: '16/9' },
     { key: 'alt', type: 'text', required: true, maxLength: 160 },
     { key: 'description', type: 'textarea', required: false, maxLength: 500 },
     { key: 'active', type: 'boolean', required: true, default: true },

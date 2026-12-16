@@ -103,11 +103,9 @@ mismo con una vista `aggregate` (devuelve UNA fila de resultado). Los
 | 4   | [`enlaces`](#enlaces)       | `key`    | `get`, `update`                             | `admin`        |
 | 5   | [`flyers`](#flyers)         | `key`    | `get`, `update`                             | `admin`        |
 | 6   | [`gallery`](#gallery)       | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
-| 7   | [`landing`](#landing)       | `key`    | `get`, `update`                             | `admin`        |
-| 8   | [`products`](#products)     | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
-| 9   | [`promotions`](#promotions) | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
-| 10  | [`settings`](#settings)     | `key`    | `get`, `update`                             | `admin`        |
-| 11  | [`theme`](#theme)           | `key`    | `get`, `update`                             | `admin`        |
+| 7   | [`products`](#products)     | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
+| 8   | [`promotions`](#promotions) | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
+| 9   | [`settings`](#settings)     | `key`    | `get`, `update`                             | `admin`        |
 
 ### `categories`
 
@@ -168,7 +166,7 @@ titleField: `name` · kind: `collection` · sheet: `combos` · keyField: `id` ·
 | `image_url`    | `image`       | sí          | —                                                    |
 | `image_alt`    | `text`        | no          | maxLength: 160                                       |
 | `includes`     | `string-list` | no          | —                                                    |
-| `price`        | `currency`    | sí          | min: 0                                               |
+| `price`        | `currency`    | sí          | min: 0 · default: 0                                  |
 | `price_before` | `currency`    | no          | min: 0                                               |
 | `card`         | `select`      | no          | enum: combo_card_designs · default: combo-card-pizza |
 | `slug`         | `slug`        | no          | —                                                    |
@@ -211,36 +209,36 @@ titleField: `title` · kind: `singleton` · sheet: `enlaces_config` · keyField:
 
 **Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
 
-| Campo                    | Tipo       | Obligatorio | Reglas                    |
-| ------------------------ | ---------- | ----------- | ------------------------- |
-| `meta`                   | `group`    | sí          | —                         |
-| `blocks`                 | `list`     | no          | —                         |
-| `blocks.id`              | `text`     | sí          | maxLength: 80             |
-| `blocks.type`            | `select`   | sí          | enum: enlaces_block_types |
-| `blocks.enabled`         | `boolean`  | sí          | default: true             |
-| `blocks.style`           | `select`   | no          | enum: enlaces_link_styles |
-| `blocks.label`           | `text`     | no          | maxLength: 120            |
-| `blocks.sublabel`        | `text`     | no          | maxLength: 160            |
-| `blocks.icon`            | `text`     | no          | maxLength: 40             |
-| `blocks.color`           | `text`     | no          | maxLength: 40             |
-| `blocks.href`            | `text`     | no          | maxLength: 240            |
-| `blocks.target`          | `select`   | no          | enum: link_targets        |
-| `blocks.title`           | `text`     | no          | maxLength: 120            |
-| `blocks.subtitle`        | `text`     | no          | maxLength: 160            |
-| `blocks.description`     | `textarea` | no          | maxLength: 400            |
-| `blocks.image_url`       | `image`    | no          | —                         |
-| `blocks.accent`          | `text`     | no          | maxLength: 40             |
-| `blocks.cta_label`       | `text`     | no          | maxLength: 80             |
-| `blocks.cta_href`        | `text`     | no          | maxLength: 200            |
-| `blocks.cta_message`     | `text`     | no          | maxLength: 240            |
-| `blocks.filter`          | `text`     | no          | maxLength: 60             |
-| `blocks.category_filter` | `text`     | no          | maxLength: 80             |
-| `blocks.max_items`       | `number`   | no          | min: 1                    |
-| `blocks.provider`        | `text`     | no          | maxLength: 40             |
-| `blocks.video_id`        | `text`     | no          | maxLength: 120            |
-| `blocks.autoplay`        | `boolean`  | no          | —                         |
-| `blocks.muted`           | `boolean`  | no          | —                         |
-| `blocks.caption`         | `text`     | no          | maxLength: 240            |
+| Campo                    | Tipo       | Obligatorio | Reglas                                                |
+| ------------------------ | ---------- | ----------- | ----------------------------------------------------- |
+| `meta`                   | `group`    | sí          | —                                                     |
+| `blocks`                 | `list`     | no          | —                                                     |
+| `blocks.id`              | `text`     | sí          | maxLength: 80                                         |
+| `blocks.type`            | `select`   | sí          | enum: enlaces_block_types · default: link             |
+| `blocks.enabled`         | `boolean`  | sí          | default: true                                         |
+| `blocks.style`           | `select`   | no          | enum: enlaces_link_styles · default: default          |
+| `blocks.label`           | `text`     | no          | maxLength: 120                                        |
+| `blocks.sublabel`        | `text`     | no          | maxLength: 160                                        |
+| `blocks.icon`            | `select`   | no          | enum: enlaces_icons · default: whatsapp               |
+| `blocks.color`           | `select`   | no          | enum: enlaces_link_colors · default: default          |
+| `blocks.href`            | `text`     | no          | maxLength: 240                                        |
+| `blocks.target`          | `select`   | no          | enum: link_targets · default: _self                   |
+| `blocks.title`           | `text`     | no          | maxLength: 120                                        |
+| `blocks.subtitle`        | `text`     | no          | maxLength: 160                                        |
+| `blocks.description`     | `textarea` | no          | maxLength: 400                                        |
+| `blocks.image_url`       | `image`    | no          | —                                                     |
+| `blocks.accent`          | `text`     | no          | maxLength: 40 · default: #ef4444                      |
+| `blocks.cta_label`       | `text`     | no          | maxLength: 80                                         |
+| `blocks.cta_href`        | `text`     | no          | maxLength: 200                                        |
+| `blocks.cta_message`     | `text`     | no          | maxLength: 240                                        |
+| `blocks.filter`          | `select`   | no          | enum: enlaces_carousel_filters · default: recommended |
+| `blocks.category_filter` | `text`     | no          | maxLength: 80                                         |
+| `blocks.max_items`       | `number`   | no          | min: 1 · default: 6                                   |
+| `blocks.provider`        | `select`   | no          | enum: enlaces_video_providers · default: tiktok       |
+| `blocks.video_id`        | `text`     | no          | maxLength: 120                                        |
+| `blocks.autoplay`        | `boolean`  | no          | default: false                                        |
+| `blocks.muted`           | `boolean`  | no          | default: false                                        |
+| `blocks.caption`         | `text`     | no          | maxLength: 240                                        |
 
 **Listado** — `listProjection`: —
 
@@ -291,84 +289,23 @@ titleField: `title` · kind: `collection` · sheet: `gallery` · keyField: `id` 
 
 **Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
 
-| Campo          | Tipo       | Obligatorio | Reglas                                    |
-| -------------- | ---------- | ----------- | ----------------------------------------- |
-| `id`           | `slug`     | sí          | unique: true · generado: create · slugify |
-| `title`        | `text`     | sí          | maxLength: 120                            |
-| `category`     | `text`     | sí          | maxLength: 80                             |
-| `type`         | `select`   | sí          | enum: gallery_types · default: image      |
-| `image_url`    | `image`    | no          | —                                         |
-| `media_url`    | `url`      | no          | —                                         |
-| `poster`       | `image`    | no          | —                                         |
-| `embed_html`   | `textarea` | no          | maxLength: 2000                           |
-| `aspect_ratio` | `text`     | no          | maxLength: 20                             |
-| `alt`          | `text`     | sí          | maxLength: 160                            |
-| `description`  | `textarea` | no          | maxLength: 500                            |
-| `active`       | `boolean`  | sí          | default: true                             |
-| `position`     | `number`   | sí          | sistema                                   |
+| Campo          | Tipo       | Obligatorio | Reglas                                      |
+| -------------- | ---------- | ----------- | ------------------------------------------- |
+| `id`           | `slug`     | sí          | unique: true · generado: create · slugify   |
+| `title`        | `text`     | sí          | maxLength: 120                              |
+| `category`     | `text`     | sí          | maxLength: 80                               |
+| `type`         | `select`   | sí          | enum: gallery_types · default: image        |
+| `image_url`    | `image`    | no          | —                                           |
+| `media_url`    | `url`      | no          | —                                           |
+| `poster`       | `image`    | no          | —                                           |
+| `embed_html`   | `textarea` | no          | maxLength: 2000                             |
+| `aspect_ratio` | `select`   | no          | enum: gallery_aspect_ratios · default: 16/9 |
+| `alt`          | `text`     | sí          | maxLength: 160                              |
+| `description`  | `textarea` | no          | maxLength: 500                              |
+| `active`       | `boolean`  | sí          | default: true                               |
+| `position`     | `number`   | sí          | sistema                                     |
 
 **Listado** — `listProjection`: `id`, `image_url`, `title`, `category`, `type`, `active`, `position`
-
-**Política** — read: `admin` · write: `admin` · cache: {"ttl":120} · audit · lock · visible en `/admin/schema`
-
-### `landing`
-
-titleField: `title` · kind: `singleton` · sheet: `landing_config` · keyField: `key` · ordering: none
-
-**Operaciones**
-
-| Método | Path             | Notas |
-| ------ | ---------------- | ----- |
-| GET    | `/admin/landing` | —     |
-| PUT    | `/admin/landing` | —     |
-
-**Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
-
-| Campo                     | Tipo       | Obligatorio | Reglas                    |
-| ------------------------- | ---------- | ----------- | ------------------------- |
-| `meta`                    | `group`    | no          | —                         |
-| `hero`                    | `group`    | sí          | —                         |
-| `hero_video`              | `group`    | no          | —                         |
-| `hero_cta`                | `group`    | no          | —                         |
-| `blocks`                  | `list`     | no          | —                         |
-| `blocks.id`               | `text`     | sí          | maxLength: 80             |
-| `blocks.type`             | `select`   | sí          | enum: landing_block_types |
-| `blocks.enabled`          | `boolean`  | sí          | default: true             |
-| `blocks.title`            | `text`     | no          | maxLength: 120            |
-| `blocks.badge`            | `text`     | no          | maxLength: 60             |
-| `blocks.max_items`        | `number`   | no          | min: 1                    |
-| `blocks.see_all_label`    | `text`     | no          | maxLength: 60             |
-| `blocks.see_all_href`     | `text`     | no          | maxLength: 120            |
-| `blocks.category_filter`  | `text`     | no          | maxLength: 80             |
-| `media_items`             | `list`     | no          | —                         |
-| `media_items.id`          | `text`     | sí          | maxLength: 80             |
-| `media_items.type`        | `select`   | sí          | enum: landing_media_types |
-| `media_items.enabled`     | `boolean`  | sí          | default: true             |
-| `media_items.layout`      | `text`     | no          | maxLength: 40             |
-| `media_items.image_url`   | `image`    | no          | —                         |
-| `media_items.alt`         | `text`     | no          | maxLength: 160            |
-| `media_items.title`       | `text`     | no          | maxLength: 120            |
-| `media_items.description` | `textarea` | no          | maxLength: 400            |
-| `media_items.min_height`  | `text`     | no          | maxLength: 40             |
-| `media_items.cta_label`   | `text`     | no          | maxLength: 80             |
-| `media_items.cta_href`    | `text`     | no          | maxLength: 200            |
-| `media_items.cta_message` | `text`     | no          | maxLength: 240            |
-| `media_items.cta_target`  | `select`   | no          | enum: link_targets        |
-| `media_items.href`        | `text`     | no          | maxLength: 200            |
-| `media_items.message`     | `text`     | no          | maxLength: 240            |
-| `media_items.target`      | `select`   | no          | enum: link_targets        |
-| `media_items.provider`    | `text`     | no          | maxLength: 40             |
-| `media_items.video_id`    | `text`     | no          | maxLength: 120            |
-| `media_items.caption`     | `text`     | no          | maxLength: 240            |
-| `nav_cards`               | `list`     | no          | —                         |
-| `nav_cards.id`            | `text`     | sí          | maxLength: 80             |
-| `nav_cards.icon`          | `text`     | sí          | maxLength: 40             |
-| `nav_cards.title`         | `text`     | sí          | maxLength: 80             |
-| `nav_cards.description`   | `textarea` | sí          | maxLength: 300            |
-| `nav_cards.cta_label`     | `text`     | sí          | maxLength: 60             |
-| `nav_cards.href`          | `text`     | sí          | maxLength: 200            |
-
-**Listado** — `listProjection`: —
 
 **Política** — read: `admin` · write: `admin` · cache: {"ttl":120} · audit · lock · visible en `/admin/schema`
 
@@ -397,7 +334,7 @@ titleField: `name` · kind: `collection` · sheet: `products` · keyField: `id` 
 | `image_url`                 | `image`    | no          | —                                         |
 | `image_alt`                 | `text`     | no          | maxLength: 160                            |
 | `cloudinary_id`             | `text`     | no          | maxLength: 160                            |
-| `price`                     | `currency` | sí          | min: 0                                    |
+| `price`                     | `currency` | sí          | min: 0 · default: 0                       |
 | `qty_label`                 | `text`     | no          | maxLength: 40                             |
 | `is_recommended`            | `boolean`  | sí          | default: false                            |
 | `is_hidden`                 | `boolean`  | sí          | default: false                            |
@@ -406,8 +343,8 @@ titleField: `name` · kind: `collection` · sheet: `products` · keyField: `id` 
 | `units_label_one`           | `text`     | no          | maxLength: 40                             |
 | `units_label_other`         | `text`     | no          | maxLength: 40                             |
 | `price_range_entries`       | `list`     | no          | —                                         |
-| `price_range_entries.qty`   | `number`   | sí          | min: 1                                    |
-| `price_range_entries.price` | `currency` | sí          | min: 0                                    |
+| `price_range_entries.qty`   | `number`   | sí          | min: 1 · default: 1                       |
+| `price_range_entries.price` | `currency` | sí          | min: 0 · default: 0                       |
 | `price_range_entries.bonus` | `text`     | no          | maxLength: 80                             |
 | `price_range_entries.label` | `text`     | no          | maxLength: 80                             |
 | `slug`                      | `slug`     | no          | —                                         |
@@ -444,7 +381,7 @@ titleField: `name` · kind: `collection` · sheet: `promotions` · keyField: `id
 | `image_url`    | `image`       | sí          | —                                                            |
 | `image_alt`    | `text`        | no          | maxLength: 160                                               |
 | `includes`     | `string-list` | no          | —                                                            |
-| `price`        | `currency`    | sí          | min: 0                                                       |
+| `price`        | `currency`    | sí          | min: 0 · default: 0                                          |
 | `price_before` | `currency`    | no          | min: 0                                                       |
 | `valid_until`  | `date`        | no          | —                                                            |
 | `card`         | `select`      | no          | enum: promotion_card_designs · default: promotion-card-pizza |
@@ -469,80 +406,38 @@ titleField: `name` · kind: `singleton` · sheet: `settings_config` · keyField:
 
 **Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
 
-| Campo                           | Tipo          | Obligatorio | Reglas                             |
-| ------------------------------- | ------------- | ----------- | ---------------------------------- |
-| `name`                          | `text`        | sí          | maxLength: 120                     |
-| `slug`                          | `slug`        | no          | —                                  |
-| `phone`                         | `phone`       | sí          | —                                  |
-| `address`                       | `text`        | sí          | maxLength: 240                     |
-| `timezone`                      | `text`        | sí          | default: America/Lima              |
-| `currency`                      | `text`        | sí          | pattern: ^[A-Z]{3}$ · default: PEN |
-| `language`                      | `text`        | sí          | default: es                        |
-| `payment_methods`               | `multiselect` | no          | enum: payment_methods              |
-| `max_order_quantity`            | `number`      | sí          | min: 1 · default: 20               |
-| `google_maps`                   | `url`         | no          | —                                  |
-| `geo`                           | `group`       | sí          | —                                  |
-| `whatsapp`                      | `group`       | sí          | —                                  |
-| `delivery`                      | `group`       | sí          | —                                  |
-| `social_media`                  | `group`       | no          | —                                  |
-| `seo`                           | `group`       | sí          | —                                  |
-| `whatsapp_contacts`             | `list`        | no          | —                                  |
-| `whatsapp_contacts.label`       | `text`        | sí          | maxLength: 80                      |
-| `whatsapp_contacts.number`      | `phone`       | sí          | —                                  |
-| `whatsapp_contacts.description` | `text`        | no          | maxLength: 160                     |
-| `delivery_zones`                | `list`        | no          | —                                  |
-| `delivery_zones.id`             | `slug`        | sí          | —                                  |
-| `delivery_zones.name`           | `text`        | sí          | maxLength: 100                     |
-| `delivery_zones.fee`            | `currency`    | sí          | min: 0                             |
-| `business_hours`                | `list`        | no          | —                                  |
-| `business_hours.day`            | `select`      | sí          | enum: weekdays                     |
-| `business_hours.isOpen`         | `boolean`     | sí          | default: true                      |
-| `business_hours.open`           | `time`        | sí          | —                                  |
-| `business_hours.close`          | `time`        | sí          | —                                  |
-| `tags`                          | `string-list` | no          | —                                  |
-| `seo_keywords`                  | `string-list` | no          | —                                  |
-
-**Listado** — `listProjection`: —
-
-**Política** — read: `admin` · write: `admin` · cache: {"ttl":120} · audit · lock · visible en `/admin/schema`
-
-### `theme`
-
-titleField: `title` · kind: `singleton` · sheet: `theme_config` · keyField: `key` · ordering: none
-
-**Operaciones**
-
-| Método | Path           | Notas |
-| ------ | -------------- | ----- |
-| GET    | `/admin/theme` | —     |
-| PUT    | `/admin/theme` | —     |
-
-**Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
-
-| Campo                         | Tipo       | Obligatorio | Reglas                       |
-| ----------------------------- | ---------- | ----------- | ---------------------------- |
-| `page`                        | `group`    | sí          | —                            |
-| `brand`                       | `group`    | sí          | —                            |
-| `share`                       | `group`    | sí          | —                            |
-| `header_layout`               | `group`    | sí          | —                            |
-| `header_actions`              | `list`     | no          | —                            |
-| `header_actions.type`         | `select`   | sí          | enum: header_action_types    |
-| `header_actions.href`         | `text`     | no          | maxLength: 200               |
-| `header_actions.label`        | `text`     | no          | maxLength: 80                |
-| `header_actions.title`        | `text`     | no          | maxLength: 120               |
-| `header_actions.icon`         | `select`   | no          | enum: header_action_icons    |
-| `decorations`                 | `list`     | no          | —                            |
-| `decorations.block_id`        | `select`   | sí          | enum: menu_blocks            |
-| `decorations.slot`            | `select`   | sí          | enum: theme_slots            |
-| `decorations.type`            | `select`   | sí          | enum: theme_decoration_types |
-| `decorations.group_key`       | `text`     | no          | maxLength: 80                |
-| `decorations.src`             | `image`    | no          | —                            |
-| `decorations.alt`             | `text`     | no          | maxLength: 120               |
-| `decorations.css_class`       | `text`     | no          | maxLength: 400               |
-| `decorations.container_class` | `text`     | no          | maxLength: 400               |
-| `decorations.animation`       | `text`     | no          | maxLength: 60                |
-| `decorations.attrs_json`      | `text`     | no          | maxLength: 500               |
-| `decorations.rail_items_json` | `textarea` | no          | maxLength: 2000              |
+| Campo                           | Tipo          | Obligatorio | Reglas                                  |
+| ------------------------------- | ------------- | ----------- | --------------------------------------- |
+| `name`                          | `text`        | sí          | maxLength: 120                          |
+| `slug`                          | `slug`        | no          | —                                       |
+| `phone`                         | `phone`       | sí          | —                                       |
+| `address`                       | `text`        | sí          | maxLength: 240                          |
+| `timezone`                      | `select`      | sí          | enum: timezones · default: America/Lima |
+| `currency`                      | `select`      | sí          | enum: currencies · default: PEN         |
+| `language`                      | `select`      | sí          | enum: languages · default: es           |
+| `payment_methods`               | `multiselect` | no          | enum: payment_methods                   |
+| `max_order_quantity`            | `number`      | sí          | min: 1 · default: 20                    |
+| `google_maps`                   | `url`         | no          | —                                       |
+| `geo`                           | `group`       | sí          | —                                       |
+| `whatsapp`                      | `group`       | sí          | —                                       |
+| `delivery`                      | `group`       | sí          | —                                       |
+| `social_media`                  | `group`       | no          | —                                       |
+| `seo`                           | `group`       | sí          | —                                       |
+| `whatsapp_contacts`             | `list`        | no          | —                                       |
+| `whatsapp_contacts.label`       | `text`        | sí          | maxLength: 80                           |
+| `whatsapp_contacts.number`      | `phone`       | sí          | —                                       |
+| `whatsapp_contacts.description` | `text`        | no          | maxLength: 160                          |
+| `delivery_zones`                | `list`        | no          | —                                       |
+| `delivery_zones.id`             | `slug`        | sí          | —                                       |
+| `delivery_zones.name`           | `text`        | sí          | maxLength: 100                          |
+| `delivery_zones.fee`            | `currency`    | sí          | min: 0 · default: 0                     |
+| `business_hours`                | `list`        | no          | —                                       |
+| `business_hours.day`            | `select`      | sí          | enum: weekdays · default: mon           |
+| `business_hours.isOpen`         | `boolean`     | sí          | default: true                           |
+| `business_hours.open`           | `time`        | sí          | default: 12:00                          |
+| `business_hours.close`          | `time`        | sí          | default: 22:00                          |
+| `tags`                          | `string-list` | no          | —                                       |
+| `seo_keywords`                  | `string-list` | no          | —                                       |
 
 **Listado** — `listProjection`: —
 
@@ -566,11 +461,9 @@ titleField: `title` · kind: `singleton` · sheet: `theme_config` · keyField: `
 | 12  | GET    | `/public/enlaces`         | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
 | 13  | GET    | `/public/flyers`          | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
 | 14  | GET    | `/public/gallery`         | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 15  | GET    | `/public/landing`         | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 16  | GET    | `/public/menu`            | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 17  | GET    | `/public/promotions`      | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 18  | GET    | `/public/settings`        | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 19  | GET    | `/public/theme`           | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 15  | GET    | `/public/menu`            | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 16  | GET    | `/public/promotions`      | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 17  | GET    | `/public/settings`        | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
 
 ## Endpoints
 
@@ -1030,31 +923,6 @@ Sustituye los parámetros `{...}` de `path` por valores URL-encoded. Los campos 
 
 ---
 
-### `GET /public/landing`
-
-| Handler               | Acceso | Límites | Recurso | `cache` | `since` |
-| --------------------- | ------ | ------- | ------- | ------- | ------- |
-| `handlePublicLanding` | public | 120/min | —       | —       | `1.0`   |
-
-**input** — sin contrato declarado.
-
-**output** — sin contrato declarado.
-
-**Cómo llamar** — envía siempre un `POST` HTTP a `API_URL`; el método de la operación va en `method` dentro del envelope.
-Sustituye los parámetros `{...}` de `path` por valores URL-encoded. Los campos y filtros van en `payload`; los `params` declarados se extraen de la ruta y no se repiten en el body. El ejemplo usa valores ilustrativos, no necesariamente válidos para todas las reglas.
-
-```json
-{
-  "method": "GET",
-  "path": "/public/landing",
-  "payload": {}
-}
-```
-
-**Errores comunes del router** — 400 (JSON, envelope o método mal formados) · 404 (ruta o registro inexistente) · 429 (límite) · 500 (error interno). Los detalles específicos del handler se listan aparte cuando están declarados.
-
----
-
 ### `GET /public/menu`
 
 | Handler            | Acceso | Límites | Recurso | `cache` | `since` |
@@ -1122,31 +990,6 @@ Sustituye los parámetros `{...}` de `path` por valores URL-encoded. Los campos 
 {
   "method": "GET",
   "path": "/public/settings",
-  "payload": {}
-}
-```
-
-**Errores comunes del router** — 400 (JSON, envelope o método mal formados) · 404 (ruta o registro inexistente) · 429 (límite) · 500 (error interno). Los detalles específicos del handler se listan aparte cuando están declarados.
-
----
-
-### `GET /public/theme`
-
-| Handler             | Acceso | Límites | Recurso | `cache` | `since` |
-| ------------------- | ------ | ------- | ------- | ------- | ------- |
-| `handlePublicTheme` | public | 120/min | —       | —       | `1.0`   |
-
-**input** — sin contrato declarado.
-
-**output** — sin contrato declarado.
-
-**Cómo llamar** — envía siempre un `POST` HTTP a `API_URL`; el método de la operación va en `method` dentro del envelope.
-Sustituye los parámetros `{...}` de `path` por valores URL-encoded. Los campos y filtros van en `payload`; los `params` declarados se extraen de la ruta y no se repiten en el body. El ejemplo usa valores ilustrativos, no necesariamente válidos para todas las reglas.
-
-```json
-{
-  "method": "GET",
-  "path": "/public/theme",
   "payload": {}
 }
 ```

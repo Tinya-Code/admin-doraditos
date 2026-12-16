@@ -44,10 +44,10 @@ REGISTRY.resources.categories = {
       type: 'group',
       required: false,
       fields: [
-        { key: 'flat_with_image', type: 'select', required: false, enum: 'product_card_designs' },
-        { key: 'flat_no_image', type: 'select', required: false, enum: 'product_card_designs' },
-        { key: 'range_with_image', type: 'select', required: false, enum: 'product_card_designs' },
-        { key: 'range_no_image', type: 'select', required: false, enum: 'product_card_designs' },
+        { key: 'flat_with_image', type: 'select', required: false, enum: 'product_card_designs', default: 'product-card' },
+        { key: 'flat_no_image', type: 'select', required: false, enum: 'product_card_designs', default: 'product-row' },
+        { key: 'range_with_image', type: 'select', required: false, enum: 'product_card_designs', default: 'product-card-pizza-range-image' },
+        { key: 'range_no_image', type: 'select', required: false, enum: 'product_card_designs', default: 'product-card-pizza-range' },
       ],
     },
     {

@@ -13,11 +13,9 @@ import {
   transformEnlaces,
   transformFlyers,
   transformGallery,
-  transformLanding,
   transformProducts,
   transformPromotions,
   transformSettings,
-  transformTheme,
 } from './lib/storefront-transformers.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -35,8 +33,6 @@ const ALL_RESOURCES = [
   'promotions',
   'gallery',
   'flyers',
-  'theme',
-  'landing',
   'enlaces',
 ];
 
@@ -48,8 +44,6 @@ const PUBLIC_VERIFY_MAP = {
   promotions: '/public/promotions',
   gallery: '/public/gallery',
   flyers: '/public/flyers',
-  theme: '/public/theme',
-  landing: '/public/landing',
   enlaces: '/public/enlaces',
 };
 
@@ -104,7 +98,7 @@ function printHelp() {
   console.log(`Uso: node scripts/seed-storefront.mjs [opciones]
 
 Opciones:
-  --only <csv>     Recursos a subir (settings,categories,products,combos,promotions,gallery,flyers,theme,landing,enlaces)
+  --only <csv>     Recursos a subir (settings,categories,products,combos,promotions,gallery,flyers,enlaces)
   --all            Sube todos los recursos en orden de dependencias
   --item <id>      Filtra una colección a un solo registro por id
   --offset <n>     Salta los primeros n elementos de cada colección
@@ -425,12 +419,6 @@ async function main() {
     } else if (resource === 'flyers') {
       const payload = await transformFlyers(readFixture('flyers'), resolveImage);
       await upsertSingleton(gasUrl, token, 'flyers', payload, opts.dryRun);
-    } else if (resource === 'theme') {
-      const payload = await transformTheme(readFixture('theme'), resolveImage);
-      await upsertSingleton(gasUrl, token, 'theme', payload, opts.dryRun);
-    } else if (resource === 'landing') {
-      const payload = await transformLanding(readFixture('landing'), resolveImage);
-      await upsertSingleton(gasUrl, token, 'landing', payload, opts.dryRun);
     } else if (resource === 'enlaces') {
       const payload = await transformEnlaces(readFixture('enlaces'), resolveImage);
       await upsertSingleton(gasUrl, token, 'enlaces', payload, opts.dryRun);

@@ -2,8 +2,8 @@ import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
 
 export const dashboardSchema: ResourceSchema = {
   id: 'dashboard',
-  label: 'Panel',
-  labelPlural: 'Dashboard',
+  label: 'Inicio',
+  labelPlural: 'Panel principal',
   kind: 'dashboard',
   uiViews: {
     overview: { type: 'dashboard' },
@@ -60,15 +60,15 @@ export const dashboardSchema: ResourceSchema = {
       type: 'metric-card',
       key: 'totalGalleryItems',
       label: 'Galería',
-      hint: 'Fotos, videos y embeds',
+      hint: 'Fotos y videos publicados',
       width: 3,
       mobileWidth: 6,
     },
     {
       type: 'metric-card',
       key: 'totalFlyers',
-      label: 'Flyers',
-      hint: 'Anuncios en modal',
+      label: 'Anuncios',
+      hint: 'Anuncios en ventana emergente',
       width: 3,
       mobileWidth: 6,
     },

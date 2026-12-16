@@ -6,11 +6,9 @@ import { dashboardSchema } from './dashboard.schema';
 import { enlacesSchema } from './enlaces.schema';
 import { flyersSchema } from './flyers.schema';
 import { gallerySchema } from './gallery.schema';
-import { landingSchema } from './landing.schema';
 import { productsSchema } from './products.schema';
 import { promotionsSchema } from './promotions.schema';
 import { settingsSchema } from './settings.schema';
-import { themeSchema } from './theme.schema';
 
 export { authSchema } from './auth.schema';
 
@@ -22,9 +20,7 @@ export const schemas: readonly ResourceSchema[] = [
   promotionsSchema,
   gallerySchema,
   flyersSchema,
-  landingSchema,
   enlacesSchema,
-  themeSchema,
   settingsSchema,
 ];
 

@@ -55,7 +55,7 @@ REGISTRY.resources.promotions = {
       valueColumn: 'item',
       itemType: 'text',
     },
-    { key: 'price', type: 'currency', required: true, min: 0 },
+    { key: 'price', type: 'currency', required: true, min: 0, default: 0 },
     { key: 'price_before', type: 'currency', required: false, min: 0 },
     { key: 'valid_until', type: 'date', required: false },
     {

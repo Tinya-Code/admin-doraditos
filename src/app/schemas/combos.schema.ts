@@ -22,10 +22,10 @@ export const combosSchema: ResourceSchema = {
   search: ['name', 'id'],
   filters: [{ key: 'active', label: 'Activo', type: 'boolean' }],
   listColumns: [
-    { key: 'image_url', label: 'Imagen', format: 'thumbnail' },
+    { key: 'image_url', label: 'Foto', format: 'thumbnail' },
     { key: 'name', label: 'Nombre' },
     { key: 'price', label: 'Precio', format: 'currency' },
-    { key: 'price_before', label: 'Precio anterior', format: 'currency' },
+    { key: 'price_before', label: 'Antes', format: 'currency' },
     { key: 'card', label: 'Diseño', format: 'badge' },
     { key: 'active', label: 'Activo', format: 'boolean' },
   ],
@@ -34,14 +34,14 @@ export const combosSchema: ResourceSchema = {
     sections: [
       { id: 'general', label: 'Información principal' },
       { id: 'media', label: 'Imagen y diseño' },
-      { id: 'seo', label: 'SEO' },
+      { id: 'seo', label: 'Posicionamiento (SEO)' },
     ],
   },
   fields: [
     {
       type: 'text',
       key: 'name',
-      label: 'Nombre',
+      label: 'Nombre del combo',
       required: true,
       validators: { maxLength: 120 },
       section: 'general',
@@ -50,7 +50,7 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'slug',
       key: 'id',
-      label: 'ID',
+      label: 'Identificador',
       from: 'name',
       lockAfterCreate: true,
       required: true,
@@ -63,8 +63,9 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'currency',
       key: 'price',
-      label: 'Precio (PEN)',
+      label: 'Precio actual',
       required: true,
+      default: 0,
       validators: { min: 0 },
       section: 'general',
       width: 4,
@@ -72,7 +73,7 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'currency',
       key: 'price_before',
-      label: 'Precio anterior',
+      label: 'Precio anterior (opcional)',
       validators: { min: 0 },
       section: 'general',
       width: 4,
@@ -80,7 +81,7 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'boolean',
       key: 'active',
-      label: 'Activo',
+      label: 'Combo activo',
       required: true,
       default: true,
       section: 'general',
@@ -98,7 +99,7 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'string-list',
       key: 'includes',
-      label: 'Qué incluye',
+      label: 'Qué incluye el combo',
       section: 'general',
       width: 12,
     },
@@ -113,7 +114,7 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'text',
       key: 'image_alt',
-      label: 'Texto alternativo (ALT)',
+      label: 'Descripción de la imagen',
       validators: { maxLength: 160 },
       section: 'media',
       width: 6,
@@ -121,11 +122,11 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'select',
       key: 'card',
-      label: 'Diseño de tarjeta',
+      label: 'Estilo de tarjeta',
       default: 'combo-card-pizza',
       options: [
-        { value: 'combo-card', label: 'Estándar (combo-card)' },
-        { value: 'combo-card-pizza', label: 'Destacada (combo-card-pizza)' },
+        { value: 'combo-card', label: 'Tarjeta estándar' },
+        { value: 'combo-card-pizza', label: 'Tarjeta destacada' },
       ],
       section: 'media',
       width: 6,
@@ -133,7 +134,7 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'slug',
       key: 'slug',
-      label: 'Slug público',
+      label: 'Enlace corto (URL)',
       from: 'name',
       section: 'seo',
       width: 6,
@@ -141,21 +142,21 @@ export const combosSchema: ResourceSchema = {
     {
       type: 'group',
       key: 'seo',
-      label: 'Metadatos SEO',
+      label: 'Posicionamiento en buscadores (opcional)',
       section: 'seo',
       width: 12,
       fields: [
         {
           type: 'text',
           key: 'title',
-          label: 'Título SEO',
+          label: 'Título para buscadores',
           validators: { maxLength: 160 },
           width: 12,
         },
         {
           type: 'textarea',
           key: 'description',
-          label: 'Descripción SEO',
+          label: 'Descripción para buscadores',
           rows: 3,
           validators: { maxLength: 400 },
           width: 12,

@@ -1,15 +1,12 @@
 import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
 
 const PRODUCT_CARD_OPTIONS = [
-  { value: 'product-row', label: 'Fila compacta (product-row)' },
-  { value: 'product-card', label: 'Tarjeta estándar (product-card)' },
-  { value: 'product-card-pizza-range', label: 'Tarjeta rango (product-card-pizza-range)' },
-  {
-    value: 'product-card-pizza-range-image',
-    label: 'Tarjeta rango con imagen (product-card-pizza-range-image)',
-  },
-  { value: 'product-card-bebidas', label: 'Tarjeta bebidas (product-card-bebidas)' },
-  { value: 'product-size-card', label: 'Tarjeta tamaños (product-size-card)' },
+  { value: 'product-row', label: 'Fila compacta en lista' },
+  { value: 'product-card', label: 'Tarjeta estándar con foto' },
+  { value: 'product-card-pizza-range', label: 'Tarjeta con tamaños (sin foto)' },
+  { value: 'product-card-pizza-range-image', label: 'Tarjeta con tamaños e imagen' },
+  { value: 'product-card-bebidas', label: 'Tarjeta vertical de bebidas' },
+  { value: 'product-size-card', label: 'Tarjeta por presentaciones' },
 ];
 
 export const categoriesSchema: ResourceSchema = {
@@ -35,7 +32,7 @@ export const categoriesSchema: ResourceSchema = {
   filters: [
     {
       key: 'block_id',
-      label: 'Bloque',
+      label: 'Sección del menú',
       type: 'select',
       options: [
         { value: 'block-1', label: 'Bloque 1' },
@@ -46,27 +43,27 @@ export const categoriesSchema: ResourceSchema = {
         { value: 'block-6', label: 'Bloque 6' },
       ],
     },
-    { key: 'active', label: 'Activo', type: 'boolean' },
+    { key: 'active', label: 'Activa', type: 'boolean' },
   ],
   listColumns: [
     { key: 'name', label: 'Nombre' },
     { key: 'block_id', label: 'Bloque', format: 'badge' },
-    { key: 'block_position', label: 'Orden en bloque', format: 'number' },
-    { key: 'active', label: 'Activo', format: 'boolean' },
+    { key: 'block_position', label: 'Orden', format: 'number' },
+    { key: 'active', label: 'Activa', format: 'boolean' },
   ],
   layout: {
     mode: 'sections',
     sections: [
-      { id: 'general', label: 'General' },
+      { id: 'general', label: 'Datos generales' },
       { id: 'cards', label: 'Diseño de tarjetas' },
-      { id: 'seo', label: 'SEO' },
+      { id: 'seo', label: 'Posicionamiento (SEO)' },
     ],
   },
   fields: [
     {
       type: 'text',
       key: 'name',
-      label: 'Nombre',
+      label: 'Nombre de la categoría',
       required: true,
       validators: { maxLength: 120 },
       section: 'general',
@@ -75,7 +72,7 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'slug',
       key: 'id',
-      label: 'ID',
+      label: 'Identificador',
       from: 'name',
       lockAfterCreate: true,
       required: true,
@@ -88,11 +85,11 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'select',
       key: 'block_id',
-      label: 'Bloque del menú',
+      label: 'Bloque del menú donde aparece',
       required: true,
       default: 'block-1',
       options: [
-        { value: 'block-1', label: 'Bloque 1' },
+        { value: 'block-1', label: 'Bloque 1 (Principal)' },
         { value: 'block-2', label: 'Bloque 2' },
         { value: 'block-3', label: 'Bloque 3' },
         { value: 'block-4', label: 'Bloque 4' },
@@ -105,7 +102,7 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'number',
       key: 'block_position',
-      label: 'Posición en el bloque',
+      label: 'Orden dentro del bloque',
       required: true,
       default: 1,
       validators: { min: 1 },
@@ -115,7 +112,7 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'slug',
       key: 'slug',
-      label: 'Slug público',
+      label: 'Enlace corto (URL)',
       from: 'name',
       section: 'general',
       width: 6,
@@ -123,7 +120,7 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'boolean',
       key: 'active',
-      label: 'Activa',
+      label: 'Categoría activa',
       required: true,
       default: true,
       section: 'general',
@@ -132,7 +129,7 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'textarea',
       key: 'description',
-      label: 'Descripción',
+      label: 'Descripción corta',
       rows: 3,
       validators: { maxLength: 500 },
       section: 'general',
@@ -141,35 +138,39 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'group',
       key: 'card',
-      label: 'Tarjetas por estado de producto',
+      label: 'Cómo se dibujan los platos de esta categoría',
       section: 'cards',
       width: 12,
       fields: [
         {
           type: 'select',
           key: 'flat_with_image',
-          label: 'Precio fijo con imagen',
+          label: 'Precio único con foto',
+          default: 'product-card',
           options: PRODUCT_CARD_OPTIONS,
           width: 6,
         },
         {
           type: 'select',
           key: 'flat_no_image',
-          label: 'Precio fijo sin imagen',
+          label: 'Precio único sin foto',
+          default: 'product-row',
           options: PRODUCT_CARD_OPTIONS,
           width: 6,
         },
         {
           type: 'select',
           key: 'range_with_image',
-          label: 'Rango con imagen',
+          label: 'Varios tamaños con foto',
+          default: 'product-card-pizza-range-image',
           options: PRODUCT_CARD_OPTIONS,
           width: 6,
         },
         {
           type: 'select',
           key: 'range_no_image',
-          label: 'Rango sin imagen',
+          label: 'Varios tamaños sin foto',
+          default: 'product-card-pizza-range',
           options: PRODUCT_CARD_OPTIONS,
           width: 6,
         },
@@ -178,21 +179,21 @@ export const categoriesSchema: ResourceSchema = {
     {
       type: 'group',
       key: 'seo',
-      label: 'Metadatos SEO',
+      label: 'Posicionamiento en buscadores (opcional)',
       section: 'seo',
       width: 12,
       fields: [
         {
           type: 'text',
           key: 'title',
-          label: 'Título SEO',
+          label: 'Título para buscadores',
           validators: { maxLength: 160 },
           width: 12,
         },
         {
           type: 'textarea',
           key: 'description',
-          label: 'Descripción SEO',
+          label: 'Descripción para buscadores',
           rows: 3,
           validators: { maxLength: 400 },
           width: 12,
