@@ -3,3 +3,5 @@
 @import 'tailwindcss';
 @import './styles/theme.css';
 @import './styles/base.css';
+@import '../node_modules/@tinya-code/gas-admin-ui/styles/dark.css'; /* dark palette shipped by the package */
+@import '../node_modules/@tinya-code/gas-admin-ui/styles/fields.css'; /* .field-input base styles shipped by the package */
