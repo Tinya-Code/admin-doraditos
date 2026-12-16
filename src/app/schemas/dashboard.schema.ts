@@ -72,5 +72,14 @@ export const dashboardSchema: ResourceSchema = {
       width: 3,
       mobileWidth: 6,
     },
+    {
+      type: 'qr-code',
+      key: 'menuQr',
+      label: 'QR del menú digital',
+      link: 'https://polleria-doraditos.vercel.app/menu',
+      size: 200,
+      width: 4,
+      mobileWidth: 12,
+    },
   ],
 };

@@ -47,14 +47,26 @@ const PUBLIC_VERIFY_MAP = {
   enlaces: '/public/enlaces',
 };
 
-const MIME_BY_EXT = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
+const SIGNATURE_TTL_MS = 15 * 60 * 1000;
+
+const EXT_BY_MIME = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/svg+xml': 'svg',
 };
+
+function slugify(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 function parseArgs(argv) {
   const opts = {
@@ -216,8 +228,35 @@ async function uploadToCloudinary(signature, bytes, filename, mimeType) {
   return data.secure_url;
 }
 
+const MIME_BY_EXT = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+};
+
 function createImageResolver({ gasUrl, token, publicDir, dryRun, skipImages, cache }) {
   const signaturesByResource = new Map();
+
+  async function getSignature(resource) {
+    const cachedSig = signaturesByResource.get(resource);
+    if (cachedSig && cachedSig.expiresAt > Date.now()) {
+      return cachedSig.sig;
+    }
+    const sigRes = await gasRequest(gasUrl, {
+      token,
+      method: 'POST',
+      path: '/admin/upload-signature',
+      payload: { resource },
+    });
+    signaturesByResource.set(resource, {
+      sig: sigRes,
+      expiresAt: Date.now() + SIGNATURE_TTL_MS,
+    });
+    return sigRes;
+  }
 
   return async function resolveImage(rawValue, resource) {
     if (!rawValue || typeof rawValue !== 'string' || rawValue.trim() === '') return '';
@@ -242,15 +281,7 @@ function createImageResolver({ gasUrl, token, publicDir, dryRun, skipImages, cac
       return cache[cacheKey];
     }
 
-    // Request or reuse signature metadata to learn target cloud_name
-    // Note: each upload gets a fresh signature because timestamp/rate limit apply cleanly.
-    const sigRes = await gasRequest(gasUrl, {
-      token,
-      method: 'POST',
-      path: '/admin/upload-signature',
-      payload: { resource },
-    });
-    signaturesByResource.set(resource, sigRes.cloud_name);
+    const sigRes = await getSignature(resource);
 
     const expectedPrefix = `https://res.cloudinary.com/${sigRes.cloud_name}/`;
     if (trimmed.startsWith(expectedPrefix)) {
@@ -279,8 +310,8 @@ function createImageResolver({ gasUrl, token, publicDir, dryRun, skipImages, cac
         throw new Error(`No se pudo descargar imagen externa ${trimmed} (${resp.status})`);
       }
       bytes = Buffer.from(await resp.arrayBuffer());
-      const contentType = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
-      const ext = contentType.split('/')[1] || 'jpg';
+      const contentType = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim().toLowerCase();
+      const ext = EXT_BY_MIME[contentType] || 'jpg';
       filename = `external-${Date.now()}.${ext}`;
       mimeType = contentType;
     } else {
@@ -309,44 +340,74 @@ async function upsertSingleton(gasUrl, token, resource, payload, dryRun) {
   console.log(`[UPDATE]  /admin/${resource} OK`);
 }
 
-async function upsertCollectionItem(gasUrl, token, resource, item, dryRun) {
-  const key = item.id;
-  if (dryRun) {
-    console.log(`[DRY-UPSERT] /admin/${resource}/${key}`);
-    return;
+function extractRows(res) {
+  if (Array.isArray(res)) return res;
+  if (Array.isArray(res?.items)) return res.items;
+  if (Array.isArray(res?.data)) return res.data;
+  return [];
+}
+
+async function fetchExistingMap(gasUrl, token, resource) {
+  const byId = new Map();
+  const bySlug = new Map();
+  const res = await gasRequest(gasUrl, {
+    token,
+    method: 'GET',
+    path: `/admin/${resource}`,
+    payload: {},
+  });
+  for (const row of extractRows(res)) {
+    if (!row || typeof row !== 'object') continue;
+    if (row.id) byId.set(String(row.id), row);
+    const labelSlug = slugify(row.name || row.title || row.id || '');
+    if (labelSlug) bySlug.set(labelSlug, row);
   }
-  let exists = false;
-  try {
-    await gasRequest(gasUrl, {
-      token,
-      method: 'GET',
-      path: `/admin/${resource}/${encodeURIComponent(key)}`,
-      payload: {},
-    });
-    exists = true;
-  } catch (err) {
-    if (err.status !== 404) throw err;
+  return { byId, bySlug };
+}
+
+async function upsertCollectionItem(gasUrl, token, resource, item, dryRun, existingMap) {
+  const label = item.name || item.title || '';
+  const expectedSlug = label ? slugify(label) : String(item.id || '');
+  if (dryRun) {
+    console.log(`[DRY-CREATE] /admin/${resource} (sin id; esperado: ${expectedSlug})`);
+    return expectedSlug;
   }
 
-  if (exists) {
+  const existing =
+    (item.id && existingMap?.byId.get(String(item.id))) ||
+    (expectedSlug && existingMap?.bySlug.get(expectedSlug)) ||
+    null;
+
+  if (existing && existing.id) {
+    const existingId = String(existing.id);
     const updatePayload = { ...item };
     delete updatePayload.id;
     await gasRequest(gasUrl, {
       token,
       method: 'PUT',
-      path: `/admin/${resource}/${encodeURIComponent(key)}`,
+      path: `/admin/${resource}/${encodeURIComponent(existingId)}`,
       payload: updatePayload,
     });
-    console.log(`[UPDATE]  /admin/${resource}/${key}`);
-  } else {
-    await gasRequest(gasUrl, {
-      token,
-      method: 'POST',
-      path: `/admin/${resource}`,
-      payload: item,
-    });
-    console.log(`[CREATE]  /admin/${resource}/${key}`);
+    console.log(`[UPDATE]  /admin/${resource}/${existingId}`);
+    return existingId;
   }
+
+  const createPayload = { ...item };
+  delete createPayload.id;
+  const created = await gasRequest(gasUrl, {
+    token,
+    method: 'POST',
+    path: `/admin/${resource}`,
+    payload: createPayload,
+  });
+  const record = created?.data ?? created?.item ?? created;
+  const actualId = String(record?.id || expectedSlug);
+  if (existingMap && actualId) {
+    existingMap.byId.set(actualId, record);
+    if (expectedSlug) existingMap.bySlug.set(expectedSlug, record);
+  }
+  console.log(`[CREATE]  /admin/${resource}/${actualId} (api-generated)`);
+  return actualId;
 }
 
 async function main() {
@@ -396,26 +457,50 @@ async function main() {
     return list.slice(opts.offset, opts.offset + opts.limit);
   };
 
+  const categoryIdMap = new Map();
+
   for (const resource of targets) {
     console.log(`\n── Procesando: ${resource} ──────────────────────────`);
     if (resource === 'settings') {
       const payload = await transformSettings(readFixture('settings'), resolveImage);
       await upsertSingleton(gasUrl, token, 'settings', payload, opts.dryRun);
     } else if (resource === 'categories') {
+      const existingMap = opts.dryRun ? null : await fetchExistingMap(gasUrl, token, 'categories');
       const items = sliceCollection(transformCategories(readFixture('menu')));
-      for (const item of items) await upsertCollectionItem(gasUrl, token, 'categories', item, opts.dryRun);
+      for (const item of items) {
+        const actualId = await upsertCollectionItem(gasUrl, token, 'categories', item, opts.dryRun, existingMap);
+        if (item.id && actualId) categoryIdMap.set(item.id, actualId);
+      }
     } else if (resource === 'products') {
+      if (!opts.dryRun && categoryIdMap.size === 0) {
+        const liveCats = await fetchExistingMap(gasUrl, token, 'categories');
+        for (const cat of transformCategories(readFixture('menu'))) {
+          const match =
+            (cat.id && liveCats.byId.get(String(cat.id))) ||
+            liveCats.bySlug.get(slugify(cat.name || ''));
+          if (match && match.id) categoryIdMap.set(cat.id, String(match.id));
+        }
+      }
+      const existingMap = opts.dryRun ? null : await fetchExistingMap(gasUrl, token, 'products');
       const items = sliceCollection(await transformProducts(readFixture('menu'), resolveImage));
-      for (const item of items) await upsertCollectionItem(gasUrl, token, 'products', item, opts.dryRun);
+      for (const item of items) {
+        if (categoryIdMap.has(item.category_id)) {
+          item.category_id = categoryIdMap.get(item.category_id);
+        }
+        await upsertCollectionItem(gasUrl, token, 'products', item, opts.dryRun, existingMap);
+      }
     } else if (resource === 'combos') {
+      const existingMap = opts.dryRun ? null : await fetchExistingMap(gasUrl, token, 'combos');
       const items = sliceCollection(await transformCombos(readFixture('combos'), resolveImage));
-      for (const item of items) await upsertCollectionItem(gasUrl, token, 'combos', item, opts.dryRun);
+      for (const item of items) await upsertCollectionItem(gasUrl, token, 'combos', item, opts.dryRun, existingMap);
     } else if (resource === 'promotions') {
+      const existingMap = opts.dryRun ? null : await fetchExistingMap(gasUrl, token, 'promotions');
       const items = sliceCollection(await transformPromotions(readFixture('promotions'), resolveImage));
-      for (const item of items) await upsertCollectionItem(gasUrl, token, 'promotions', item, opts.dryRun);
+      for (const item of items) await upsertCollectionItem(gasUrl, token, 'promotions', item, opts.dryRun, existingMap);
     } else if (resource === 'gallery') {
+      const existingMap = opts.dryRun ? null : await fetchExistingMap(gasUrl, token, 'gallery');
       const items = sliceCollection(await transformGallery(readFixture('gallery'), resolveImage));
-      for (const item of items) await upsertCollectionItem(gasUrl, token, 'gallery', item, opts.dryRun);
+      for (const item of items) await upsertCollectionItem(gasUrl, token, 'gallery', item, opts.dryRun, existingMap);
     } else if (resource === 'flyers') {
       const payload = await transformFlyers(readFixture('flyers'), resolveImage);
       await upsertSingleton(gasUrl, token, 'flyers', payload, opts.dryRun);
