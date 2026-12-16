@@ -13,6 +13,7 @@ export const appConfig: ApplicationConfig = {
       schemas,
       auth: authSchema,
       driver: 'gas',
+      defaultCurrency: 'PEN',
     }),
     { provide: API_URL, useValue: environment.apiUrl },
   ],

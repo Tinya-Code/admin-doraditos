@@ -27,7 +27,7 @@
     "@angular/router": "^22.0.0",
     "@lucide/angular": "^1.92.0",
     "@tinya-code/gas-admin": "1.0.0-alpha.3",
-    "@tinya-code/gas-admin-ui": "0.2.0-alpha.48",
+    "@tinya-code/gas-admin-ui": "^0.2.0-alpha.49",
     "chart.js": "^4.6.3",
     "jsqr": "^1.4.0",
     "qrcode": "^1.5.4",
