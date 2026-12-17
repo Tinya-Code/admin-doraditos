@@ -36,28 +36,20 @@ describe('schemas · filtros del listado', () => {
     expect(filterKeys(gallerySchema)).toContain('category');
   });
 
+  // Ambos son `select` SIN opciones estáticas: FilterOptionsService las
+  // rellena en runtime desde la fuente de datos (ids reales del back).
   it('products filtra por categoría con una lista desplegable', () => {
     const filter = findFilter(productsSchema, 'category_id');
     expect(filter, 'falta el filtro category_id').toBeDefined();
     expect(filter?.type).toBe('select');
-    expect(filter?.options).toEqual([
-      { value: 'cat-pollo-brasa', label: 'POLLO A LA BRASA' },
-      { value: 'cat-frituras', label: 'FRITURAS' },
-      { value: 'cat-platos-carta', label: 'PLATOS A LA CARTA' },
-      { value: 'cat-chaufas', label: 'CHAUFAS' },
-      { value: 'cat-bebidas', label: 'BEBIDAS' },
-    ]);
+    expect(filter?.options ?? []).toEqual([]);
   });
 
   it('gallery filtra por categoría con una lista desplegable', () => {
     const filter = findFilter(gallerySchema, 'category');
     expect(filter, 'falta el filtro category').toBeDefined();
     expect(filter?.type).toBe('select');
-    expect(filter?.options).toEqual([
-      { value: 'Local', label: 'Local' },
-      { value: 'Platos', label: 'Platos' },
-      { value: 'Tiktok', label: 'Tiktok' },
-    ]);
+    expect(filter?.options ?? []).toEqual([]);
   });
 });
 

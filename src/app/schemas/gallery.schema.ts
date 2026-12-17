@@ -31,17 +31,9 @@ export const gallerySchema: ResourceSchema = {
         { value: 'embed', label: 'Video externo (TikTok / YouTube)' },
       ],
     },
-    // Opciones fijas: si se agregan categorías, mantenerlas a mano aquí.
-    {
-      key: 'category',
-      label: 'Categoría',
-      type: 'select',
-      options: [
-        { value: 'Local', label: 'Local' },
-        { value: 'Platos', label: 'Platos' },
-        { value: 'Tiktok', label: 'Tiktok' },
-      ],
-    },
+    // `select` SIN opciones: FilterOptionsService las rellena en runtime con
+    // los valores distintos de la columna `category`.
+    { key: 'category', label: 'Categoría', type: 'select' },
     { key: 'active', label: 'Activo', type: 'boolean' },
   ],
   listColumns: [

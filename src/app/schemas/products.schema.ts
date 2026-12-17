@@ -21,20 +21,10 @@ export const productsSchema: ResourceSchema = {
   titleField: 'name',
   search: ['name', 'id'],
   filters: [
-    // Opciones fijas: si se agregan categorías, mantenerlas a mano aquí
-    // (mismos ids que `menu.json` del storefront).
-    {
-      key: 'category_id',
-      label: 'Categoría',
-      type: 'select',
-      options: [
-        { value: 'cat-pollo-brasa', label: 'POLLO A LA BRASA' },
-        { value: 'cat-frituras', label: 'FRITURAS' },
-        { value: 'cat-platos-carta', label: 'PLATOS A LA CARTA' },
-        { value: 'cat-chaufas', label: 'CHAUFAS' },
-        { value: 'cat-bebidas', label: 'BEBIDAS' },
-      ],
-    },
+    // `select` SIN opciones: FilterOptionsService las rellena en runtime
+    // desde la fuente de la relación (ids reales del back, no los del
+    // fixture local).
+    { key: 'category_id', label: 'Categoría', type: 'select' },
     { key: 'is_recommended', label: 'Recomendado', type: 'boolean' },
     { key: 'is_hidden', label: 'Oculto', type: 'boolean' },
     { key: 'active', label: 'Activo', type: 'boolean' },
