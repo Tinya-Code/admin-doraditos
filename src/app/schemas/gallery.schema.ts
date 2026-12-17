@@ -61,11 +61,9 @@ export const gallerySchema: ResourceSchema = {
       width: 6,
     },
     {
-      type: 'slug',
+      type: 'readonly-text',
       key: 'id',
       label: 'Identificador',
-      from: 'title',
-      lockAfterCreate: true,
       required: true,
       validators: { unique: true },
       hiddenOn: 'create',

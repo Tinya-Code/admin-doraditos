@@ -334,6 +334,7 @@ titleField: `name` · kind: `collection` · sheet: `products` · keyField: `id` 
 | `image_url`                 | `image`    | no          | —                                         |
 | `image_alt`                 | `text`     | no          | maxLength: 160                            |
 | `cloudinary_id`             | `text`     | no          | maxLength: 160                            |
+| `pricing_mode`              | `select`   | sí          | enum: pricing_modes · default: single     |
 | `price`                     | `currency` | sí          | min: 0 · default: 0                       |
 | `qty_label`                 | `text`     | no          | maxLength: 40                             |
 | `is_recommended`            | `boolean`  | sí          | default: false                            |
@@ -417,6 +418,7 @@ titleField: `name` · kind: `singleton` · sheet: `settings_config` · keyField:
 | `language`                      | `select`      | sí          | enum: languages · default: es           |
 | `payment_methods`               | `multiselect` | no          | enum: payment_methods                   |
 | `max_order_quantity`            | `number`      | sí          | min: 1 · default: 20                    |
+| `strict_schedule`               | `boolean`     | sí          | default: true                           |
 | `google_maps`                   | `url`         | no          | —                                       |
 | `geo`                           | `group`       | sí          | —                                       |
 | `whatsapp`                      | `group`       | sí          | —                                       |

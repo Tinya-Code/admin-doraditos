@@ -54,6 +54,7 @@ var SHEET_ENUMS = {
   enlaces_carousel_filters: ['recommended', 'category'],
   enlaces_video_providers: ['tiktok', 'youtube', 'facebook'],
   link_targets: ['_self', '_blank', '_parent', '_top'],
+  pricing_modes: ['single', 'range'],
 };
 
 var PLACEHOLDER_PATTERNS = ['example.com', 'reemplaza', 'lorem', 'TODO', '000 000 000'];

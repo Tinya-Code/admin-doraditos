@@ -1,9 +1,12 @@
 import type { FieldSchema, GroupField, ResourceSchema } from '@tinya-code/gas-admin-ui';
 import { describe, expect, it } from 'vitest';
 
+import { categoriesSchema } from './categories.schema';
+import { combosSchema } from './combos.schema';
 import { flyersSchema } from './flyers.schema';
 import { gallerySchema } from './gallery.schema';
 import { productsSchema } from './products.schema';
+import { promotionsSchema } from './promotions.schema';
 import { settingsSchema } from './settings.schema';
 
 /** Claves de los filtros declarados en el listado. */
@@ -82,14 +85,56 @@ describe('schemas · visibilidad condicional', () => {
     ]);
   });
 
-  it('products oculta el precio base cuando tiene rangos por tamaño', () => {
-    // El back ignora `price` cuando `price_range_entries` tiene filas
-    // (public-storefront.js: psBuildPriceRange_ → price: min_price).
+  it('products separa precio base y rangos por tamaño en la sección pricing según pricing_mode', () => {
+    const mode = findField(productsSchema.fields, 'pricing_mode');
+    expect(mode?.section).toBe('pricing');
+    expect(mode?.default).toBe('single');
+
     const price = findField(productsSchema.fields, 'price');
     expect(price, 'falta el campo price').toBeDefined();
+    expect(price?.section).toBe('pricing');
     expect(price?.visibleWhen).toEqual({
-      field: 'price_range_entries',
-      operator: 'empty',
+      field: 'pricing_mode',
+      operator: 'eq',
+      value: 'single',
     });
+
+    for (const key of [
+      'price_range_id',
+      'price_range_name',
+      'units_label_one',
+      'units_label_other',
+      'price_range_entries',
+    ]) {
+      const rangeField = findField(productsSchema.fields, key);
+      expect(rangeField?.section, `sección de ${key}`).toBe('pricing');
+      expect(rangeField?.visibleWhen, `visibleWhen de ${key}`).toEqual({
+        field: 'pricing_mode',
+        operator: 'eq',
+        value: 'range',
+      });
+    }
+  });
+
+  it('las colecciones muestran el Identificador como readonly-text no editable y oculto al crear', () => {
+    for (const schema of [
+      categoriesSchema,
+      productsSchema,
+      combosSchema,
+      promotionsSchema,
+      gallerySchema,
+    ]) {
+      const idField = findField(schema.fields, 'id');
+      expect(idField?.type, `${schema.id}.id`).toBe('readonly-text');
+      expect(idField?.hiddenOn, `${schema.id}.id hiddenOn`).toBe('create');
+      expect(idField?.readonlyOn, `${schema.id}.id readonlyOn`).toBe('always');
+    }
+  });
+
+  it('settings declara strict_schedule dentro de la sección hours', () => {
+    const strict = findField(settingsSchema.fields, 'strict_schedule');
+    expect(strict?.type).toBe('boolean');
+    expect(strict?.default).toBe(true);
+    expect(strict?.section).toBe('hours');
   });
 });

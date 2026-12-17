@@ -48,11 +48,9 @@ export const promotionsSchema: ResourceSchema = {
       width: 6,
     },
     {
-      type: 'slug',
+      type: 'readonly-text',
       key: 'id',
       label: 'Identificador',
-      from: 'name',
-      lockAfterCreate: true,
       required: true,
       validators: { unique: true },
       hiddenOn: 'create',

@@ -65,6 +65,8 @@ export const flyersSchema: ResourceSchema = {
           key: 'id',
           label: 'Identificador',
           from: 'title',
+          lockAfterCreate: false,
+          readonlyOn: 'always',
           required: true,
           width: 4,
         },

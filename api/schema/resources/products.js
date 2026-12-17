@@ -54,6 +54,7 @@ REGISTRY.resources.products = {
     { key: 'image_url', type: 'image', required: false },
     { key: 'image_alt', type: 'text', required: false, maxLength: 160 },
     { key: 'cloudinary_id', type: 'text', required: false, maxLength: 160 },
+    { key: 'pricing_mode', type: 'select', required: true, enum: 'pricing_modes', default: 'single' },
     { key: 'price', type: 'currency', required: true, min: 0, default: 0 },
     { key: 'qty_label', type: 'text', required: false, maxLength: 40 },
     { key: 'is_recommended', type: 'boolean', required: true, default: false },

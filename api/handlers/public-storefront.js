@@ -174,6 +174,7 @@ function handlePublicSettings() {
       facebook: typeof social.facebook === 'string' ? social.facebook : null,
     },
     google_maps: psNullableString_(s.google_maps),
+    strict_schedule: s.strict_schedule !== false,
     business_hours: hours,
     tags: Array.isArray(s.tags) ? s.tags : [],
     seo: {
@@ -255,7 +256,7 @@ function handlePublicMenu() {
   products.forEach(function (p) {
     var catId = String(p.category_id || '');
     if (!productsByCat[catId]) productsByCat[catId] = [];
-    var priceRange = psBuildPriceRange_(p);
+    var priceRange = p.pricing_mode === 'single' ? null : psBuildPriceRange_(p);
     var image = {
       url: String(p.image_url || ''),
       alt: psNonEmpty_(p.image_alt) ? p.image_alt : String(p.name || ''),

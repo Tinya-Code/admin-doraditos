@@ -38,6 +38,7 @@ REGISTRY.resources.settings = {
     { key: 'language', type: 'select', required: true, enum: 'languages', default: 'es' },
     { key: 'payment_methods', type: 'multiselect', required: false, enum: 'payment_methods' },
     { key: 'max_order_quantity', type: 'number', required: true, min: 1, default: 20 },
+    { key: 'strict_schedule', type: 'boolean', required: true, default: true },
     { key: 'google_maps', type: 'url', required: false },
     {
       key: 'geo',
