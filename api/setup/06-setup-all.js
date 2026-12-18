@@ -1,7 +1,7 @@
 // setup/06-setup-all — Un solo punto de entrada para montar el entorno.
 //
 // Antes había SEIS funciones sueltas en `doc/guia.md` que había que correr a
-// mano en este orden: 00 → 01 → 02 → 04 → 03 → 05. Cualquiera que olvidara
+// mano en este orden: 00 → 01 → 02 → 03 → 04 → 05. Cualquiera que olvidara
 // una se encontraba un error sin relación aparente con lo que faltaba (`No
 // existe la hoja _users` viniendo de `bootstrapAdmin_`, `Falta la
 // configuración de auth` viniendo de `setupAuth_`). D24: un solo `setupAll()`
@@ -63,10 +63,10 @@ function setupAll(opts) {
 
   correr('setupSpreadsheet', setupSpreadsheet);
   correr('setupSheets', setupSheets);
-  if (conSeed) correr('setupSeed', setupSeed);
   correr('setupDrift', function () {
     return setupDrift(); // dryRun por defecto false ⇒ aplica
   });
+  if (conSeed) correr('setupSeed', setupSeed);
   correr('setupAuth_', setupAuth_);
 
   // R9.5.6 · jobs programados: instala los triggers declarados en

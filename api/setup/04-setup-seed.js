@@ -30,7 +30,7 @@ function seedEnums_(ss) {
   Object.keys(SHEET_ENUMS).forEach(function (key) {
     var status = seedColumnList_(sheet, headers, key, SHEET_ENUMS[key]);
     if (status === 'missing') {
-      throw new Error('Falta la columna "' + key + '" en _enums; corre setupSheets primero.');
+      throw new Error('Falta la columna "' + key + '" en _enums; corre setupDrift (o setupAll) primero.');
     }
     if (status === 'written') updated.push(key);
   });
@@ -41,7 +41,7 @@ function seedPlaceholders_(ss) {
   var sheet = ensureAuxSheet_(ss, '_placeholders');
   var status = seedColumnList_(sheet, getHeaders_(sheet), 'pattern', PLACEHOLDER_PATTERNS);
   if (status === 'missing') {
-    throw new Error('Falta la columna "pattern" en _placeholders; corre setupSheets primero.');
+    throw new Error('Falta la columna "pattern" en _placeholders; corre setupDrift (o setupAll) primero.');
   }
   return status === 'written' ? ['pattern'] : [];
 }
