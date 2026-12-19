@@ -14,7 +14,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   transformCategories,
   transformCombos,
-  transformEnlaces,
   transformFlyers,
   transformGallery,
   transformProducts,
@@ -234,7 +233,7 @@ async function main() {
       user: adminUser,
     });
 
-  // Seed all 8 API-backed resources
+  // Seed all 7 API-backed resources
   writeSingleton('settings', await transformSettings(readJson('settings'), mockResolveImage));
   for (const cat of transformCategories(readJson('menu'))) createRow('categories', cat);
   for (const prod of await transformProducts(readJson('menu'), mockResolveImage)) createRow('products', prod);
@@ -242,7 +241,17 @@ async function main() {
   for (const promo of await transformPromotions(readJson('promotions'), mockResolveImage)) createRow('promotions', promo);
   for (const gal of await transformGallery(readJson('gallery'), mockResolveImage)) createRow('gallery', gal);
   writeSingleton('flyers', await transformFlyers(readJson('flyers'), mockResolveImage));
-  writeSingleton('enlaces', await transformEnlaces(readJson('enlaces'), mockResolveImage));
+
+  // Verify date/time coercion (Sheets returns Date objects for date/time cells)
+  const coercedDate = globalThis.fromCell_('date', new Date('2026-12-31T05:00:00.000Z'));
+  const coercedTime = globalThis.fromCell_('time', new Date('1899-12-30T17:30:00.000Z'));
+  if (coercedDate !== '2026-12-31') {
+    throw new Error(`Expected fromCell_('date', Date) === '2026-12-31', got ${JSON.stringify(coercedDate)}`);
+  }
+  if (coercedTime !== '17:30') {
+    throw new Error(`Expected fromCell_('time', Date) === '17:30', got ${JSON.stringify(coercedTime)}`);
+  }
+  console.log('✓ date/time coercion PASSED (Date -> YYYY-MM-DD / HH:mm)');
 
   // Verify Dashboard
   const dash = globalThis.handleDashboard();
@@ -269,7 +278,6 @@ async function main() {
     ['promotions', globalThis.handlePublicPromotions(), schemasMod.promotionsFileSchema],
     ['gallery', globalThis.handlePublicGallery(), schemasMod.galleryFileSchema],
     ['flyers', globalThis.handlePublicFlyers(), schemasMod.flyersFileSchema],
-    ['enlaces', globalThis.handlePublicEnlaces(), schemasMod.enlacesFileSchema],
   ];
 
   for (const [name, payload, zodSchema] of checks) {
@@ -304,7 +312,7 @@ async function main() {
     throw new Error(`Expected 1 POST deploy hook call on first write, got ${JSON.stringify(mocks.fetchCalls)}`);
   }
 
-  writeSingleton('enlaces', await transformEnlaces(readJson('enlaces'), mockResolveImage));
+  writeSingleton('settings', await transformSettings(readJson('settings'), mockResolveImage));
   if (mocks.fetchCalls.length !== 1) {
     throw new Error(`Expected second write to be throttled by cooldown, got ${mocks.fetchCalls.length} calls`);
   }
@@ -321,7 +329,7 @@ async function main() {
   }
   console.log('✓ Vercel Deploy Hook checks PASSED (manifest, unconfigured no-op, auto-trigger, cooldown, manual force)');
 
-  console.log('\n✓ ALL 8 writes + handleDashboard + 7 /public/* Zod contracts + Vercel Deploy Hook PASSED!');
+  console.log('\n✓ ALL 7 writes + handleDashboard + 6 /public/* Zod contracts + date/time coercion + Vercel Deploy Hook PASSED!');
 }
 
 main().catch((err) => {

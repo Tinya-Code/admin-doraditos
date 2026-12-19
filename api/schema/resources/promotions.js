@@ -59,13 +59,6 @@ REGISTRY.resources.promotions = {
     { key: 'price_before', type: 'currency', required: false, min: 0 },
     { key: 'valid_until', type: 'date', required: false },
     {
-      key: 'card',
-      type: 'select',
-      required: false,
-      enum: 'promotion_card_designs',
-      default: 'promotion-card-pizza',
-    },
-    {
       key: 'seo',
       type: 'group',
       required: false,

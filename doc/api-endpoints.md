@@ -100,12 +100,11 @@ mismo con una vista `aggregate` (devuelve UNA fila de resultado). Los
 | 1   | [`categories`](#categories) | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
 | 2   | [`combos`](#combos)         | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
 | 3   | [`dashboard`](#dashboard)   | `id`     |                                             | `admin`        |
-| 4   | [`enlaces`](#enlaces)       | `key`    | `get`, `update`                             | `admin`        |
-| 5   | [`flyers`](#flyers)         | `key`    | `get`, `update`                             | `admin`        |
-| 6   | [`gallery`](#gallery)       | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
-| 7   | [`products`](#products)     | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
-| 8   | [`promotions`](#promotions) | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
-| 9   | [`settings`](#settings)     | `key`    | `get`, `update`                             | `admin`        |
+| 4   | [`flyers`](#flyers)         | `key`    | `get`, `update`                             | `admin`        |
+| 5   | [`gallery`](#gallery)       | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
+| 6   | [`products`](#products)     | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
+| 7   | [`promotions`](#promotions) | `id`     | `create`, `get`, `list`, `remove`, `update` | `admin`        |
+| 8   | [`settings`](#settings)     | `key`    | `get`, `update`                             | `admin`        |
 
 ### `categories`
 
@@ -131,7 +130,6 @@ titleField: `name` · kind: `collection` · sheet: `categories` · keyField: `id
 | `block_id`       | `select`   | sí          | enum: menu_blocks · default: block-1      |
 | `block_position` | `number`   | sí          | min: 1 · default: 1                       |
 | `slug`           | `slug`     | no          | —                                         |
-| `card`           | `group`    | no          | —                                         |
 | `seo`            | `group`    | no          | —                                         |
 | `active`         | `boolean`  | sí          | default: true                             |
 | `position`       | `number`   | sí          | sistema                                   |
@@ -158,23 +156,22 @@ titleField: `name` · kind: `collection` · sheet: `combos` · keyField: `id` ·
 
 **Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
 
-| Campo          | Tipo          | Obligatorio | Reglas                                               |
-| -------------- | ------------- | ----------- | ---------------------------------------------------- |
-| `id`           | `slug`        | sí          | unique: true · generado: create · slugify            |
-| `name`         | `text`        | sí          | maxLength: 120                                       |
-| `description`  | `textarea`    | no          | maxLength: 500                                       |
-| `image_url`    | `image`       | sí          | —                                                    |
-| `image_alt`    | `text`        | no          | maxLength: 160                                       |
-| `includes`     | `string-list` | no          | —                                                    |
-| `price`        | `currency`    | sí          | min: 0 · default: 0                                  |
-| `price_before` | `currency`    | no          | min: 0                                               |
-| `card`         | `select`      | no          | enum: combo_card_designs · default: combo-card-pizza |
-| `slug`         | `slug`        | no          | —                                                    |
-| `seo`          | `group`       | no          | —                                                    |
-| `active`       | `boolean`     | sí          | default: true                                        |
-| `position`     | `number`      | sí          | sistema                                              |
+| Campo          | Tipo          | Obligatorio | Reglas                                    |
+| -------------- | ------------- | ----------- | ----------------------------------------- |
+| `id`           | `slug`        | sí          | unique: true · generado: create · slugify |
+| `name`         | `text`        | sí          | maxLength: 120                            |
+| `description`  | `textarea`    | no          | maxLength: 500                            |
+| `image_url`    | `image`       | sí          | —                                         |
+| `image_alt`    | `text`        | no          | maxLength: 160                            |
+| `includes`     | `string-list` | no          | —                                         |
+| `price`        | `currency`    | sí          | min: 0 · default: 0                       |
+| `price_before` | `currency`    | no          | min: 0                                    |
+| `slug`         | `slug`        | no          | —                                         |
+| `seo`          | `group`       | no          | —                                         |
+| `active`       | `boolean`     | sí          | default: true                             |
+| `position`     | `number`      | sí          | sistema                                   |
 
-**Listado** — `listProjection`: `id`, `image_url`, `name`, `price`, `price_before`, `card`, `active`, `position`
+**Listado** — `listProjection`: `id`, `image_url`, `name`, `price`, `price_before`, `active`, `position`
 
 **Política** — read: `admin` · write: `admin` · cache: {"ttl":120} · audit · lock · visible en `/admin/schema`
 
@@ -195,54 +192,6 @@ titleField: `label` · kind: `dashboard` · sheet: `—` · keyField: `id`
 **Listado** — `listProjection`: —
 
 **Política** — read: `admin` · write: `admin` · visible en `/admin/schema`
-
-### `enlaces`
-
-titleField: `title` · kind: `singleton` · sheet: `enlaces_config` · keyField: `key` · ordering: none
-
-**Operaciones**
-
-| Método | Path             | Notas |
-| ------ | ---------------- | ----- |
-| GET    | `/admin/enlaces` | —     |
-| PUT    | `/admin/enlaces` | —     |
-
-**Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
-
-| Campo                    | Tipo       | Obligatorio | Reglas                                                |
-| ------------------------ | ---------- | ----------- | ----------------------------------------------------- |
-| `meta`                   | `group`    | sí          | —                                                     |
-| `blocks`                 | `list`     | no          | —                                                     |
-| `blocks.id`              | `text`     | sí          | maxLength: 80                                         |
-| `blocks.type`            | `select`   | sí          | enum: enlaces_block_types · default: link             |
-| `blocks.enabled`         | `boolean`  | sí          | default: true                                         |
-| `blocks.style`           | `select`   | no          | enum: enlaces_link_styles · default: default          |
-| `blocks.label`           | `text`     | no          | maxLength: 120                                        |
-| `blocks.sublabel`        | `text`     | no          | maxLength: 160                                        |
-| `blocks.icon`            | `select`   | no          | enum: enlaces_icons · default: whatsapp               |
-| `blocks.color`           | `select`   | no          | enum: enlaces_link_colors · default: default          |
-| `blocks.href`            | `text`     | no          | maxLength: 240                                        |
-| `blocks.target`          | `select`   | no          | enum: link_targets · default: _self                   |
-| `blocks.title`           | `text`     | no          | maxLength: 120                                        |
-| `blocks.subtitle`        | `text`     | no          | maxLength: 160                                        |
-| `blocks.description`     | `textarea` | no          | maxLength: 400                                        |
-| `blocks.image_url`       | `image`    | no          | —                                                     |
-| `blocks.accent`          | `text`     | no          | maxLength: 40 · default: #ef4444                      |
-| `blocks.cta_label`       | `text`     | no          | maxLength: 80                                         |
-| `blocks.cta_href`        | `text`     | no          | maxLength: 200                                        |
-| `blocks.cta_message`     | `text`     | no          | maxLength: 240                                        |
-| `blocks.filter`          | `select`   | no          | enum: enlaces_carousel_filters · default: recommended |
-| `blocks.category_filter` | `text`     | no          | maxLength: 80                                         |
-| `blocks.max_items`       | `number`   | no          | min: 1 · default: 6                                   |
-| `blocks.provider`        | `select`   | no          | enum: enlaces_video_providers · default: tiktok       |
-| `blocks.video_id`        | `text`     | no          | maxLength: 120                                        |
-| `blocks.autoplay`        | `boolean`  | no          | default: false                                        |
-| `blocks.muted`           | `boolean`  | no          | default: false                                        |
-| `blocks.caption`         | `text`     | no          | maxLength: 240                                        |
-
-**Listado** — `listProjection`: —
-
-**Política** — read: `admin` · write: `admin` · cache: {"ttl":120} · audit · lock · visible en `/admin/schema`
 
 ### `flyers`
 
@@ -373,22 +322,21 @@ titleField: `name` · kind: `collection` · sheet: `promotions` · keyField: `id
 
 **Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
 
-| Campo          | Tipo          | Obligatorio | Reglas                                                       |
-| -------------- | ------------- | ----------- | ------------------------------------------------------------ |
-| `id`           | `slug`        | sí          | unique: true · generado: create · slugify                    |
-| `slug`         | `slug`        | no          | —                                                            |
-| `name`         | `text`        | sí          | maxLength: 120                                               |
-| `description`  | `textarea`    | no          | maxLength: 500                                               |
-| `image_url`    | `image`       | sí          | —                                                            |
-| `image_alt`    | `text`        | no          | maxLength: 160                                               |
-| `includes`     | `string-list` | no          | —                                                            |
-| `price`        | `currency`    | sí          | min: 0 · default: 0                                          |
-| `price_before` | `currency`    | no          | min: 0                                                       |
-| `valid_until`  | `date`        | no          | —                                                            |
-| `card`         | `select`      | no          | enum: promotion_card_designs · default: promotion-card-pizza |
-| `seo`          | `group`       | no          | —                                                            |
-| `active`       | `boolean`     | sí          | default: true                                                |
-| `position`     | `number`      | sí          | sistema                                                      |
+| Campo          | Tipo          | Obligatorio | Reglas                                    |
+| -------------- | ------------- | ----------- | ----------------------------------------- |
+| `id`           | `slug`        | sí          | unique: true · generado: create · slugify |
+| `slug`         | `slug`        | no          | —                                         |
+| `name`         | `text`        | sí          | maxLength: 120                            |
+| `description`  | `textarea`    | no          | maxLength: 500                            |
+| `image_url`    | `image`       | sí          | —                                         |
+| `image_alt`    | `text`        | no          | maxLength: 160                            |
+| `includes`     | `string-list` | no          | —                                         |
+| `price`        | `currency`    | sí          | min: 0 · default: 0                       |
+| `price_before` | `currency`    | no          | min: 0                                    |
+| `valid_until`  | `date`        | no          | —                                         |
+| `seo`          | `group`       | no          | —                                         |
+| `active`       | `boolean`     | sí          | default: true                             |
+| `position`     | `number`      | sí          | sistema                                   |
 
 **Listado** — `listProjection`: `id`, `image_url`, `name`, `price`, `price_before`, `valid_until`, `active`, `position`
 
@@ -407,39 +355,45 @@ titleField: `name` · kind: `singleton` · sheet: `settings_config` · keyField:
 
 **Campos del CRUD del recurso — payload y respuesta (los `secret` no existen para el doc, R7.6)**
 
-| Campo                           | Tipo          | Obligatorio | Reglas                                  |
-| ------------------------------- | ------------- | ----------- | --------------------------------------- |
-| `name`                          | `text`        | sí          | maxLength: 120                          |
-| `slug`                          | `slug`        | no          | —                                       |
-| `phone`                         | `phone`       | sí          | —                                       |
-| `address`                       | `text`        | sí          | maxLength: 240                          |
-| `timezone`                      | `select`      | sí          | enum: timezones · default: America/Lima |
-| `currency`                      | `select`      | sí          | enum: currencies · default: PEN         |
-| `language`                      | `select`      | sí          | enum: languages · default: es           |
-| `payment_methods`               | `multiselect` | no          | enum: payment_methods                   |
-| `max_order_quantity`            | `number`      | sí          | min: 1 · default: 20                    |
-| `strict_schedule`               | `boolean`     | sí          | default: true                           |
-| `google_maps`                   | `url`         | no          | —                                       |
-| `geo`                           | `group`       | sí          | —                                       |
-| `whatsapp`                      | `group`       | sí          | —                                       |
-| `delivery`                      | `group`       | sí          | —                                       |
-| `social_media`                  | `group`       | no          | —                                       |
-| `seo`                           | `group`       | sí          | —                                       |
-| `whatsapp_contacts`             | `list`        | no          | —                                       |
-| `whatsapp_contacts.label`       | `text`        | sí          | maxLength: 80                           |
-| `whatsapp_contacts.number`      | `phone`       | sí          | —                                       |
-| `whatsapp_contacts.description` | `text`        | no          | maxLength: 160                          |
-| `delivery_zones`                | `list`        | no          | —                                       |
-| `delivery_zones.id`             | `slug`        | sí          | —                                       |
-| `delivery_zones.name`           | `text`        | sí          | maxLength: 100                          |
-| `delivery_zones.fee`            | `currency`    | sí          | min: 0 · default: 0                     |
-| `business_hours`                | `list`        | no          | —                                       |
-| `business_hours.day`            | `select`      | sí          | enum: weekdays · default: mon           |
-| `business_hours.isOpen`         | `boolean`     | sí          | default: true                           |
-| `business_hours.open`           | `time`        | sí          | default: 12:00                          |
-| `business_hours.close`          | `time`        | sí          | default: 22:00                          |
-| `tags`                          | `string-list` | no          | —                                       |
-| `seo_keywords`                  | `string-list` | no          | —                                       |
+| Campo                                | Tipo          | Obligatorio | Reglas                                  |
+| ------------------------------------ | ------------- | ----------- | --------------------------------------- |
+| `name`                               | `text`        | sí          | maxLength: 120                          |
+| `slug`                               | `slug`        | no          | —                                       |
+| `phone`                              | `phone`       | sí          | —                                       |
+| `address`                            | `text`        | sí          | maxLength: 240                          |
+| `timezone`                           | `select`      | sí          | enum: timezones · default: America/Lima |
+| `currency`                           | `select`      | sí          | enum: currencies · default: PEN         |
+| `language`                           | `select`      | sí          | enum: languages · default: es           |
+| `payment_methods`                    | `multiselect` | no          | enum: payment_methods                   |
+| `max_order_quantity`                 | `number`      | sí          | min: 1 · default: 20                    |
+| `strict_schedule`                    | `boolean`     | sí          | default: true                           |
+| `google_maps`                        | `url`         | no          | —                                       |
+| `geo`                                | `group`       | sí          | —                                       |
+| `whatsapp`                           | `group`       | sí          | —                                       |
+| `delivery`                           | `group`       | sí          | —                                       |
+| `social_media`                       | `group`       | no          | —                                       |
+| `seo`                                | `group`       | sí          | —                                       |
+| `whatsapp_contacts`                  | `list`        | no          | —                                       |
+| `whatsapp_contacts.id`               | `slug`        | sí          | —                                       |
+| `whatsapp_contacts.label`            | `text`        | sí          | maxLength: 80                           |
+| `whatsapp_contacts.role`             | `select`      | no          | enum: whatsapp_roles · default: orders  |
+| `whatsapp_contacts.country_code`     | `text`        | sí          | maxLength: 6 · default: 51              |
+| `whatsapp_contacts.number`           | `phone`       | sí          | —                                       |
+| `whatsapp_contacts.description`      | `text`        | no          | maxLength: 160                          |
+| `whatsapp_contacts.is_primary`       | `boolean`     | sí          | default: false                          |
+| `whatsapp_contacts.enabled`          | `boolean`     | sí          | default: true                           |
+| `whatsapp_contacts.message_template` | `text`        | no          | maxLength: 300                          |
+| `delivery_zones`                     | `list`        | no          | —                                       |
+| `delivery_zones.id`                  | `slug`        | sí          | —                                       |
+| `delivery_zones.name`                | `text`        | sí          | maxLength: 100                          |
+| `delivery_zones.fee`                 | `currency`    | sí          | min: 0 · default: 0                     |
+| `business_hours`                     | `list`        | no          | —                                       |
+| `business_hours.day`                 | `select`      | sí          | enum: weekdays · default: mon           |
+| `business_hours.isOpen`              | `boolean`     | sí          | default: true                           |
+| `business_hours.open`                | `time`        | sí          | default: 12:00                          |
+| `business_hours.close`               | `time`        | sí          | default: 22:00                          |
+| `tags`                               | `string-list` | no          | —                                       |
+| `seo_keywords`                       | `string-list` | no          | —                                       |
 
 **Listado** — `listProjection`: —
 
@@ -460,12 +414,11 @@ titleField: `name` · kind: `singleton` · sheet: `settings_config` · keyField:
 | 9   | POST   | `/auth/logout-all`        | session | —                                                        | —       | no      | sí       | `1.0`   |
 | 10  | POST   | `/auth/me`                | session | —                                                        | —       | no      | sí       | `1.0`   |
 | 11  | GET    | `/public/combos`          | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 12  | GET    | `/public/enlaces`         | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 13  | GET    | `/public/flyers`          | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 14  | GET    | `/public/gallery`         | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 15  | GET    | `/public/menu`            | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 16  | GET    | `/public/promotions`      | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
-| 17  | GET    | `/public/settings`        | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 12  | GET    | `/public/flyers`          | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 13  | GET    | `/public/gallery`         | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 14  | GET    | `/public/menu`            | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 15  | GET    | `/public/promotions`      | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
+| 16  | GET    | `/public/settings`        | public  | `120/min`                                                | —       | no      | no       | `1.0`   |
 
 ## Endpoints
 
@@ -842,31 +795,6 @@ Sustituye los parámetros `{...}` de `path` por valores URL-encoded. Los campos 
 {
   "method": "GET",
   "path": "/public/combos",
-  "payload": {}
-}
-```
-
-**Errores comunes del router** — 400 (JSON, envelope o método mal formados) · 404 (ruta o registro inexistente) · 429 (límite) · 500 (error interno). Los detalles específicos del handler se listan aparte cuando están declarados.
-
----
-
-### `GET /public/enlaces`
-
-| Handler               | Acceso | Límites | Recurso | `cache` | `since` |
-| --------------------- | ------ | ------- | ------- | ------- | ------- |
-| `handlePublicEnlaces` | public | 120/min | —       | —       | `1.0`   |
-
-**input** — sin contrato declarado.
-
-**output** — sin contrato declarado.
-
-**Cómo llamar** — envía siempre un `POST` HTTP a `API_URL`; el método de la operación va en `method` dentro del envelope.
-Sustituye los parámetros `{...}` de `path` por valores URL-encoded. Los campos y filtros van en `payload`; los `params` declarados se extraen de la ruta y no se repiten en el body. El ejemplo usa valores ilustrativos, no necesariamente válidos para todas las reglas.
-
-```json
-{
-  "method": "GET",
-  "path": "/public/enlaces",
   "payload": {}
 }
 ```

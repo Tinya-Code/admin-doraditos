@@ -12,7 +12,7 @@ REGISTRY.resources.combos = {
   activeField: 'active',
   onDelete: 'none',
   dependents: [],
-  listProjection: ['id', 'image_url', 'name', 'price', 'price_before', 'card', 'active', 'position'],
+  listProjection: ['id', 'image_url', 'name', 'price', 'price_before', 'active', 'position'],
   imageFolder: 'combos',
   operations: {
     list: true,
@@ -47,13 +47,6 @@ REGISTRY.resources.combos = {
     },
     { key: 'price', type: 'currency', required: true, min: 0, default: 0 },
     { key: 'price_before', type: 'currency', required: false, min: 0 },
-    {
-      key: 'card',
-      type: 'select',
-      required: false,
-      enum: 'combo_card_designs',
-      default: 'combo-card-pizza',
-    },
     { key: 'slug', type: 'slug', required: false },
     {
       key: 'seo',

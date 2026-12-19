@@ -130,19 +130,7 @@ export const promotionsSchema: ResourceSchema = {
       label: 'Descripción de la imagen',
       validators: { maxLength: 160 },
       section: 'media',
-      width: 6,
-    },
-    {
-      type: 'select',
-      key: 'card',
-      label: 'Estilo de tarjeta',
-      default: 'promotion-card-pizza',
-      options: [
-        { value: 'promotion-card', label: 'Tarjeta estándar' },
-        { value: 'promotion-card-pizza', label: 'Tarjeta destacada' },
-      ],
-      section: 'media',
-      width: 6,
+      width: 12,
     },
     {
       type: 'group',

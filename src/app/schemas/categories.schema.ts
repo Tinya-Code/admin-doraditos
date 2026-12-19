@@ -1,14 +1,5 @@
 import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
 
-const PRODUCT_CARD_OPTIONS = [
-  { value: 'product-row', label: 'Fila compacta en lista' },
-  { value: 'product-card', label: 'Tarjeta estándar con foto' },
-  { value: 'product-card-pizza-range', label: 'Tarjeta con tamaños (sin foto)' },
-  { value: 'product-card-pizza-range-image', label: 'Tarjeta con tamaños e imagen' },
-  { value: 'product-card-bebidas', label: 'Tarjeta vertical de bebidas' },
-  { value: 'product-size-card', label: 'Tarjeta por presentaciones' },
-];
-
 export const categoriesSchema: ResourceSchema = {
   id: 'categories',
   label: 'Categoría',
@@ -41,6 +32,7 @@ export const categoriesSchema: ResourceSchema = {
         { value: 'block-4', label: 'Bloque 4' },
         { value: 'block-5', label: 'Bloque 5' },
         { value: 'block-6', label: 'Bloque 6' },
+        { value: 'block-7', label: 'Bloque 7' },
       ],
     },
     { key: 'active', label: 'Activa', type: 'boolean' },
@@ -55,7 +47,6 @@ export const categoriesSchema: ResourceSchema = {
     mode: 'sections',
     sections: [
       { id: 'general', label: 'Datos generales' },
-      { id: 'cards', label: 'Diseño de tarjetas' },
       { id: 'seo', label: 'Posicionamiento (SEO)' },
     ],
   },
@@ -93,6 +84,7 @@ export const categoriesSchema: ResourceSchema = {
         { value: 'block-4', label: 'Bloque 4' },
         { value: 'block-5', label: 'Bloque 5' },
         { value: 'block-6', label: 'Bloque 6' },
+        { value: 'block-7', label: 'Bloque 7' },
       ],
       section: 'general',
       width: 6,
@@ -132,47 +124,6 @@ export const categoriesSchema: ResourceSchema = {
       validators: { maxLength: 500 },
       section: 'general',
       width: 12,
-    },
-    {
-      type: 'group',
-      key: 'card',
-      label: 'Cómo se dibujan los platos de esta categoría',
-      section: 'cards',
-      width: 12,
-      fields: [
-        {
-          type: 'select',
-          key: 'flat_with_image',
-          label: 'Precio único con foto',
-          default: 'product-card',
-          options: PRODUCT_CARD_OPTIONS,
-          width: 6,
-        },
-        {
-          type: 'select',
-          key: 'flat_no_image',
-          label: 'Precio único sin foto',
-          default: 'product-row',
-          options: PRODUCT_CARD_OPTIONS,
-          width: 6,
-        },
-        {
-          type: 'select',
-          key: 'range_with_image',
-          label: 'Varios tamaños con foto',
-          default: 'product-card-pizza-range-image',
-          options: PRODUCT_CARD_OPTIONS,
-          width: 6,
-        },
-        {
-          type: 'select',
-          key: 'range_no_image',
-          label: 'Varios tamaños sin foto',
-          default: 'product-card-pizza-range',
-          options: PRODUCT_CARD_OPTIONS,
-          width: 6,
-        },
-      ],
     },
     {
       type: 'group',

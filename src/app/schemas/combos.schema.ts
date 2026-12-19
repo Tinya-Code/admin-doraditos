@@ -26,7 +26,6 @@ export const combosSchema: ResourceSchema = {
     { key: 'name', label: 'Nombre' },
     { key: 'price', label: 'Precio', format: 'currency' },
     { key: 'price_before', label: 'Antes', format: 'currency' },
-    { key: 'card', label: 'Diseño', format: 'badge' },
     { key: 'active', label: 'Activo', format: 'boolean' },
   ],
   layout: {
@@ -115,19 +114,7 @@ export const combosSchema: ResourceSchema = {
       label: 'Descripción de la imagen',
       validators: { maxLength: 160 },
       section: 'media',
-      width: 6,
-    },
-    {
-      type: 'select',
-      key: 'card',
-      label: 'Estilo de tarjeta',
-      default: 'combo-card-pizza',
-      options: [
-        { value: 'combo-card', label: 'Tarjeta estándar' },
-        { value: 'combo-card-pizza', label: 'Tarjeta destacada' },
-      ],
-      section: 'media',
-      width: 6,
+      width: 12,
     },
     {
       type: 'slug',

@@ -9,6 +9,82 @@ function psNullableString_(value) {
   return psNonEmpty_(value) ? value : null;
 }
 
+function psSlugify_(value, fallback) {
+  var s = String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s || fallback;
+}
+
+function psFormatDate_(value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof formatDateCell_ === 'function') {
+    var d = formatDateCell_(value);
+    return d === '' ? null : d;
+  }
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+  var s = String(value).trim();
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})(?:T|\s|$)/);
+  return m ? m[1] : s || null;
+}
+
+function psFormatTime_(value) {
+  if (typeof formatTimeCell_ === 'function') {
+    return formatTimeCell_(value) || '00:00';
+  }
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return value.toISOString().slice(11, 16);
+  }
+  var s = String(value || '').trim();
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '00:00';
+}
+
+function psNormalizeWhatsappContact_(raw, idx) {
+  var label = String((raw && raw.label) || '').trim() || 'Contacto ' + (idx + 1);
+  var rawNum = String((raw && raw.number) || '').trim();
+  var rawCc = String((raw && raw.country_code) || '')
+    .replace(/\D/g, '')
+    .trim();
+
+  if (!rawCc && rawNum.charAt(0) === '+') {
+    var digits = rawNum.replace(/\D/g, '');
+    if (digits.indexOf('51') === 0 && digits.length >= 11) {
+      rawCc = '51';
+      rawNum = digits.slice(2);
+    } else if (digits.length > 9) {
+      rawCc = digits.slice(0, digits.length - 9);
+      rawNum = digits.slice(digits.length - 9);
+    }
+  } else if (rawCc) {
+    var cleanDigits = rawNum.replace(/\D/g, '');
+    if (cleanDigits.indexOf(rawCc) === 0 && cleanDigits.length > rawCc.length + 6) {
+      rawNum = cleanDigits.slice(rawCc.length);
+    } else {
+      rawNum = cleanDigits || rawNum;
+    }
+  }
+
+  var roleRaw = String((raw && raw.role) || 'orders');
+  var role =
+    roleRaw === 'orders' || roleRaw === 'support' || roleRaw === 'general' ? roleRaw : 'orders';
+
+  return {
+    id: psNonEmpty_(raw && raw.id) ? String(raw.id) : psSlugify_(label, 'contacto-' + (idx + 1)),
+    label: label,
+    country_code: rawCc || '51',
+    number: String(rawNum || ''),
+    description: psNullableString_(raw && raw.description),
+    role: role,
+    is_primary: raw && raw.is_primary === true,
+    enabled: !(raw && raw.enabled === false),
+    message_template: psNullableString_(raw && raw.message_template),
+  };
+}
+
 function psParseJson_(raw, fallback) {
   if (!psNonEmpty_(raw)) return fallback;
   try {
@@ -115,20 +191,34 @@ function handlePublicSettings() {
   var social = s.social_media || {};
   var seo = s.seo || {};
 
-  var contacts = (Array.isArray(s.whatsapp_contacts) ? s.whatsapp_contacts : []).map(function (c) {
-    var out = {
-      label: String(c.label || ''),
-      number: String(c.number || ''),
-    };
-    if (psNonEmpty_(c.description)) out.description = c.description;
-    return out;
+  var rawContacts = Array.isArray(s.whatsapp_contacts) ? s.whatsapp_contacts : [];
+  var contacts = rawContacts.map(psNormalizeWhatsappContact_);
+  if (contacts.length === 0 && psNonEmpty_(wa.number || s.phone)) {
+    contacts.push(
+      psNormalizeWhatsappContact_(
+        {
+          id: 'pedidos',
+          label: 'Pedidos',
+          number: String(wa.number || s.phone),
+          role: 'orders',
+          is_primary: true,
+          enabled: true,
+        },
+        0,
+      ),
+    );
+  }
+  var hasPrimary = contacts.some(function (c) {
+    return c.is_primary === true;
   });
+  if (contacts.length > 0 && !hasPrimary) {
+    contacts[0].is_primary = true;
+  }
 
   var whatsappObj = {
-    number: String(wa.number || s.phone || ''),
     message_template: psNullableString_(wa.message_template),
+    contacts: contacts,
   };
-  if (contacts.length > 0) whatsappObj.contacts = contacts;
 
   var zones = (Array.isArray(s.delivery_zones) ? s.delivery_zones : []).map(function (z) {
     return {
@@ -143,8 +233,8 @@ function handlePublicSettings() {
     if (!psNonEmpty_(h.day)) return;
     hours[h.day] = {
       isOpen: h.isOpen === true,
-      open: String(h.open || '00:00'),
-      close: String(h.close || '00:00'),
+      open: psFormatTime_(h.open),
+      close: psFormatTime_(h.close),
     };
   });
 
@@ -180,34 +270,15 @@ function handlePublicSettings() {
     seo: {
       site_name: String(seo.site_name || s.name || ''),
       title: String(seo.title || s.name || ''),
-      title_template: String(seo.title_template || '%s'),
       description: String(seo.description || ''),
       keywords: Array.isArray(s.seo_keywords) ? s.seo_keywords : [],
       og_image: psNullableString_(seo.og_image),
-      twitter_card: String(seo.twitter_card || 'summary_large_image'),
-      locale: String(seo.locale || 'es_PE'),
-      canonical_url: psNullableString_(seo.canonical_url),
-      json_ld: {
-        '@type': String(seo.json_ld_type || 'Restaurant'),
-        servesCuisine: String(seo.serves_cuisine || 'Peruvian'),
-        priceRange: String(seo.price_range || '$$'),
-      },
     },
   };
 
   if (psNonEmpty_(s.slug)) data.slug = s.slug;
 
   return { data: data };
-}
-
-function psBuildCardMap_(card) {
-  if (!card || typeof card !== 'object') return undefined;
-  var mapped = {};
-  if (psNonEmpty_(card.flat_with_image)) mapped['flat-with-image'] = card.flat_with_image;
-  if (psNonEmpty_(card.flat_no_image)) mapped['flat-no-image'] = card.flat_no_image;
-  if (psNonEmpty_(card.range_with_image)) mapped['range-with-image'] = card.range_with_image;
-  if (psNonEmpty_(card.range_no_image)) mapped['range-no-image'] = card.range_no_image;
-  return Object.keys(mapped).length > 0 ? mapped : undefined;
 }
 
 function psBuildPriceRange_(p) {
@@ -298,8 +369,6 @@ function handlePublicMenu() {
       products: productsByCat[c.id] || [],
     };
     if (psNonEmpty_(c.slug)) catOut.slug = c.slug;
-    var cardMap = psBuildCardMap_(c.card);
-    if (cardMap) catOut.card = cardMap;
     var cSeo = psSeoIfPresent_(c.seo);
     if (cSeo) catOut.seo = cSeo;
 
@@ -336,7 +405,6 @@ function handlePublicCombos() {
     if (Array.isArray(c.includes) && c.includes.length > 0) {
       out.includes = c.includes.map(String);
     }
-    if (psNonEmpty_(c.card)) out.card = c.card;
     var seo = psSeoIfPresent_(c.seo);
     if (seo) out.seo = seo;
     return out;
@@ -362,13 +430,12 @@ function handlePublicPromotions() {
         p.price_before !== undefined && p.price_before !== null && p.price_before !== ''
           ? Number(p.price_before)
           : null,
-      valid_until: psNullableString_(p.valid_until),
+      valid_until: psFormatDate_(p.valid_until),
     };
     if (psNonEmpty_(p.slug)) out.slug = p.slug;
     if (Array.isArray(p.includes) && p.includes.length > 0) {
       out.includes = p.includes.map(String);
     }
-    if (psNonEmpty_(p.card)) out.card = p.card;
     var seo = psSeoIfPresent_(p.seo);
     if (seo) out.seo = seo;
     return out;
@@ -424,111 +491,5 @@ function handlePublicFlyers() {
     delay_seconds: Number(f.delay_seconds) || 0,
     show_once_per_session: f.show_once_per_session !== false,
     items: items,
-  };
-}
-
-function handlePublicEnlaces() {
-  var e = psReadSingleton_('enlaces');
-  var metaRaw = e.meta || {};
-  var meta = {
-    title: String(metaRaw.title || ''),
-    tagline: String(metaRaw.tagline || ''),
-    logo_url: psNullableString_(metaRaw.logo_url),
-    theme: metaRaw.theme === 'dark' ? 'dark' : 'light',
-  };
-
-  var blocks = (Array.isArray(e.blocks) ? e.blocks : []).map(function (b) {
-    if (b.type === 'link') {
-      var link = {
-        id: String(b.id || ''),
-        type: 'link',
-        enabled: b.enabled !== false,
-        style: psNonEmpty_(b.style) ? b.style : 'default',
-        label: String(b.label || ''),
-        sublabel: psNullableString_(b.sublabel),
-        icon: String(b.icon || 'link'),
-        href: String(b.href || '#'),
-      };
-      if (psNonEmpty_(b.color)) link.color = b.color;
-      if (psNonEmpty_(b.target)) link.target = b.target;
-      if (psNonEmpty_(b.cta_href)) link.cta_href = b.cta_href;
-      if (psNonEmpty_(b.cta_message)) link.cta_message = b.cta_message;
-      return link;
-    }
-
-    if (b.type === 'banner') {
-      var banner = {
-        id: String(b.id || ''),
-        type: 'banner',
-        enabled: b.enabled !== false,
-        title: String(b.title || ''),
-        description: String(b.description || ''),
-        image_url: psNullableString_(b.image_url),
-        accent: psNonEmpty_(b.accent) ? b.accent : '#ef4444',
-      };
-      if (psNonEmpty_(b.cta_label)) banner.cta_label = b.cta_label;
-      if (psNonEmpty_(b.cta_href)) banner.cta_href = b.cta_href;
-      if (psNonEmpty_(b.cta_message)) banner.cta_message = b.cta_message;
-      return banner;
-    }
-
-    if (b.type === 'product-carousel') {
-      var carousel = {
-        id: String(b.id || ''),
-        type: 'product-carousel',
-        enabled: b.enabled !== false,
-        title: String(b.title || ''),
-        subtitle: String(b.subtitle || ''),
-      };
-      if (psNonEmpty_(b.filter)) carousel.filter = b.filter;
-      if (psNonEmpty_(b.category_filter)) carousel.category_filter = b.category_filter;
-      if (b.max_items !== undefined && b.max_items !== null && b.max_items !== '') {
-        carousel.max_items = Number(b.max_items);
-      }
-      if (psNonEmpty_(b.cta_label)) carousel.cta_label = b.cta_label;
-      if (psNonEmpty_(b.cta_href)) carousel.cta_href = b.cta_href;
-      return carousel;
-    }
-
-    if (b.type === 'video') {
-      return {
-        id: String(b.id || ''),
-        type: 'video',
-        enabled: b.enabled !== false,
-        title: String(b.title || ''),
-        provider: String(b.provider || 'tiktok'),
-        video_id: String(b.video_id || ''),
-        autoplay: b.autoplay === true,
-        muted: b.muted === true,
-        caption: String(b.caption || ''),
-      };
-    }
-
-    if (b.type === 'divider') {
-      return {
-        id: String(b.id || ''),
-        type: 'divider',
-        enabled: b.enabled !== false,
-        label: String(b.label || ''),
-      };
-    }
-
-    var grid = {
-      id: String(b.id || ''),
-      type: 'gallery-grid',
-      enabled: b.enabled !== false,
-      title: String(b.title || ''),
-    };
-    if (b.max_items !== undefined && b.max_items !== null && b.max_items !== '') {
-      grid.max_items = Number(b.max_items);
-    }
-    if (psNonEmpty_(b.cta_label)) grid.cta_label = b.cta_label;
-    if (psNonEmpty_(b.cta_href)) grid.cta_href = b.cta_href;
-    return grid;
-  });
-
-  return {
-    meta: meta,
-    blocks: blocks,
   };
 }

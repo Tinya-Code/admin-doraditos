@@ -1,7 +1,6 @@
 import {
   LucideImages,
   LucideLayoutDashboard,
-  LucideLink,
   LucideMegaphone,
   LucidePackage,
   LucidePercent,
@@ -14,7 +13,6 @@ import type { ResourceSchema } from '@tinya-code/gas-admin-ui';
 import { categoriesSchema } from './categories.schema';
 import { combosSchema } from './combos.schema';
 import { dashboardSchema } from './dashboard.schema';
-import { enlacesSchema } from './enlaces.schema';
 import { flyersSchema } from './flyers.schema';
 import { gallerySchema } from './gallery.schema';
 import { productsSchema } from './products.schema';
@@ -34,7 +32,6 @@ export const schemas: readonly ResourceSchema[] = [
   { ...promotionsSchema, icon: LucidePercent },
   { ...gallerySchema, icon: LucideImages },
   { ...flyersSchema, icon: LucideMegaphone },
-  { ...enlacesSchema, icon: LucideLink },
   { ...settingsSchema, icon: LucideSettings },
 ];
 

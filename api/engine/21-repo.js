@@ -172,10 +172,52 @@ function itemsToRows_(child, headers, items, parentKey) {
   });
 }
 
+// ── Coerción de fechas y horas (Date de Sheets ↔ ISO YYYY-MM-DD / HH:mm) ──
+
+function formatDateCell_(value) {
+  if (value === undefined || value === null || value === '') return '';
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    if (
+      typeof Utilities !== 'undefined' &&
+      typeof Utilities.formatDate === 'function' &&
+      typeof Session !== 'undefined' &&
+      typeof Session.getScriptTimeZone === 'function'
+    ) {
+      return Utilities.formatDate(value, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    }
+    return value.toISOString().slice(0, 10);
+  }
+  var s = String(value).trim();
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})(?:T|\s|$)/);
+  if (m) return m[1];
+  return s;
+}
+
+function formatTimeCell_(value) {
+  if (value === undefined || value === null || value === '') return '';
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    if (
+      typeof Utilities !== 'undefined' &&
+      typeof Utilities.formatDate === 'function' &&
+      typeof Session !== 'undefined' &&
+      typeof Session.getScriptTimeZone === 'function'
+    ) {
+      return Utilities.formatDate(value, Session.getScriptTimeZone(), 'HH:mm');
+    }
+    return value.toISOString().slice(11, 16);
+  }
+  var s = String(value).trim();
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return ('0' + m[1]).slice(-2) + ':' + m[2];
+  return s;
+}
+
 // ── Coerción al guardar (contrato JSON → celda) ────────────────────────────
 
 function toCell_(type, value) {
   if (value === undefined || value === null) return '';
+  if (type === 'date') return formatDateCell_(value);
+  if (type === 'time') return formatTimeCell_(value);
   if (type === 'multiselect') {
     if (Array.isArray(value)) {
       return value
@@ -203,6 +245,8 @@ function fromCell_(type, value) {
     if (type === 'multiselect') return [];
     return '';
   }
+  if (type === 'date') return formatDateCell_(value);
+  if (type === 'time') return formatTimeCell_(value);
   if (type === 'number' || type === 'currency') {
     if (value === '') return null;
     var n = Number(value);

@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 import {
   transformCategories,
   transformCombos,
-  transformEnlaces,
   transformFlyers,
   transformGallery,
   transformProducts,
@@ -33,7 +32,6 @@ const ALL_RESOURCES = [
   'promotions',
   'gallery',
   'flyers',
-  'enlaces',
 ];
 
 const PUBLIC_VERIFY_MAP = {
@@ -44,7 +42,6 @@ const PUBLIC_VERIFY_MAP = {
   promotions: '/public/promotions',
   gallery: '/public/gallery',
   flyers: '/public/flyers',
-  enlaces: '/public/enlaces',
 };
 
 const SIGNATURE_TTL_MS = 15 * 60 * 1000;
@@ -110,7 +107,7 @@ function printHelp() {
   console.log(`Uso: node scripts/seed-storefront.mjs [opciones]
 
 Opciones:
-  --only <csv>     Recursos a subir (settings,categories,products,combos,promotions,gallery,flyers,enlaces)
+  --only <csv>     Recursos a subir (settings,categories,products,combos,promotions,gallery,flyers)
   --all            Sube todos los recursos en orden de dependencias
   --item <id>      Filtra una colección a un solo registro por id
   --offset <n>     Salta los primeros n elementos de cada colección
@@ -504,9 +501,6 @@ async function main() {
     } else if (resource === 'flyers') {
       const payload = await transformFlyers(readFixture('flyers'), resolveImage);
       await upsertSingleton(gasUrl, token, 'flyers', payload, opts.dryRun);
-    } else if (resource === 'enlaces') {
-      const payload = await transformEnlaces(readFixture('enlaces'), resolveImage);
-      await upsertSingleton(gasUrl, token, 'enlaces', payload, opts.dryRun);
     }
 
     if (opts.verify && !opts.dryRun) {

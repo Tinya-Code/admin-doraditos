@@ -53,12 +53,3 @@ REGISTRY.endpoints.publicFlyers = {
   handler: 'handlePublicFlyers',
   since: '1.0',
 };
-
-REGISTRY.endpoints.publicEnlaces = {
-  route: '/public/enlaces',
-  method: 'GET',
-  access: 'public',
-  limits: '120/min',
-  handler: 'handlePublicEnlaces',
-  since: '1.0',
-};

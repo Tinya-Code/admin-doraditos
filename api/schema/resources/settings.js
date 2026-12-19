@@ -54,7 +54,6 @@ REGISTRY.resources.settings = {
       type: 'group',
       required: true,
       fields: [
-        { key: 'number', type: 'phone', required: true },
         { key: 'message_template', type: 'text', required: false, maxLength: 300 },
       ],
     },
@@ -85,21 +84,8 @@ REGISTRY.resources.settings = {
       fields: [
         { key: 'site_name', type: 'text', required: true, maxLength: 120 },
         { key: 'title', type: 'text', required: true, maxLength: 160 },
-        { key: 'title_template', type: 'text', required: true, maxLength: 120, default: '%s | Pollería Doraditos' },
         { key: 'description', type: 'textarea', required: true, maxLength: 400 },
         { key: 'og_image', type: 'image', required: false },
-        {
-          key: 'twitter_card',
-          type: 'select',
-          required: true,
-          enum: 'twitter_cards',
-          default: 'summary_large_image',
-        },
-        { key: 'locale', type: 'select', required: true, enum: 'locales', default: 'es_PE' },
-        { key: 'canonical_url', type: 'url', required: false },
-        { key: 'json_ld_type', type: 'select', required: false, enum: 'schema_org_types', default: 'Restaurant' },
-        { key: 'serves_cuisine', type: 'text', required: false, default: 'Peruvian' },
-        { key: 'price_range', type: 'select', required: false, enum: 'price_ranges', default: '$$' },
       ],
     },
     {
@@ -108,9 +94,15 @@ REGISTRY.resources.settings = {
       sheet: 'settings_whatsapp_contacts',
       positionField: 'position',
       itemFields: [
+        { key: 'id', type: 'slug', required: true },
         { key: 'label', type: 'text', required: true, maxLength: 80 },
+        { key: 'role', type: 'select', required: false, enum: 'whatsapp_roles', default: 'orders' },
+        { key: 'country_code', type: 'text', required: true, default: '51', maxLength: 6 },
         { key: 'number', type: 'phone', required: true },
         { key: 'description', type: 'text', required: false, maxLength: 160 },
+        { key: 'is_primary', type: 'boolean', required: true, default: false },
+        { key: 'enabled', type: 'boolean', required: true, default: true },
+        { key: 'message_template', type: 'text', required: false, maxLength: 300 },
       ],
     },
     {

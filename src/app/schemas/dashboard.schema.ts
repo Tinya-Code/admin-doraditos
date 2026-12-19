@@ -36,7 +36,7 @@ export const dashboardSchema: ResourceSchema = {
       type: 'metric-card',
       key: 'recommendedProducts',
       label: 'Recomendados',
-      hint: 'Destacados en portada y enlaces',
+      hint: 'Destacados en portada',
       width: 4,
       mobileWidth: 6,
     },

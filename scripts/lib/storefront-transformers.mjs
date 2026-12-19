@@ -13,7 +13,6 @@ function cleanObj(obj) {
 export async function transformSettings(raw, resolveImage) {
   const s = raw?.data ?? raw ?? {};
   const seo = s.seo ?? {};
-  const jsonLd = seo.json_ld ?? {};
 
   return {
     name: s.name ?? '',
@@ -25,13 +24,13 @@ export async function transformSettings(raw, resolveImage) {
     language: s.language ?? 'es',
     payment_methods: Array.isArray(s.payment_methods) ? s.payment_methods : [],
     max_order_quantity: Number(s.max_order_quantity ?? 20),
+    strict_schedule: s.strict_schedule !== false,
     google_maps: s.google_maps ?? '',
     geo: {
       lat: Number(s.geo?.lat ?? 0),
       lng: Number(s.geo?.lng ?? 0),
     },
     whatsapp: {
-      number: s.whatsapp?.number ?? s.phone ?? '',
       message_template: s.whatsapp?.message_template ?? '',
     },
     delivery: {
@@ -47,20 +46,19 @@ export async function transformSettings(raw, resolveImage) {
     seo: {
       site_name: seo.site_name ?? s.name ?? '',
       title: seo.title ?? s.name ?? '',
-      title_template: seo.title_template ?? '%s',
       description: seo.description ?? '',
       og_image: seo.og_image ? await resolveImage(seo.og_image, 'settings') : '',
-      twitter_card: seo.twitter_card ?? 'summary_large_image',
-      locale: seo.locale ?? 'es_PE',
-      canonical_url: seo.canonical_url ?? '',
-      json_ld_type: String(jsonLd['@type'] ?? 'Restaurant'),
-      serves_cuisine: String(jsonLd.servesCuisine ?? 'Peruvian'),
-      price_range: String(jsonLd.priceRange ?? '$$'),
     },
-    whatsapp_contacts: (s.whatsapp?.contacts ?? []).map((c) => ({
+    whatsapp_contacts: (s.whatsapp?.contacts ?? []).map((c, idx) => ({
+      id: c.id || slugifyId(c.label, `contacto-${idx + 1}`),
       label: c.label ?? '',
+      role: c.role ?? 'orders',
+      country_code: String(c.country_code ?? '51').replace(/\D/g, '') || '51',
       number: c.number ?? '',
       description: c.description ?? '',
+      is_primary: c.is_primary === true || idx === 0,
+      enabled: c.enabled !== false,
+      message_template: c.message_template ?? '',
     })),
     delivery_zones: (s.delivery?.zones ?? []).map((z) => ({
       id: z.id ?? '',
@@ -78,6 +76,17 @@ export async function transformSettings(raw, resolveImage) {
   };
 }
 
+function slugifyId(value, fallback) {
+  const s = String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return s || fallback;
+}
+
 export function transformCategories(rawMenu) {
   const blocks = rawMenu?.data?.blocks ?? [];
   const categories = [];
@@ -85,7 +94,6 @@ export function transformCategories(rawMenu) {
   for (const block of blocks) {
     const blockCats = Array.isArray(block.categories) ? block.categories : [];
     blockCats.forEach((cat, idx) => {
-      const card = cat.card ?? {};
       categories.push(
         cleanObj({
           id: cat.id,
@@ -94,12 +102,6 @@ export function transformCategories(rawMenu) {
           block_id: cat.block_id ?? block.id ?? 'block-1',
           block_position: idx + 1,
           slug: cat.slug ?? '',
-          card: {
-            flat_with_image: card['flat-with-image'] ?? '',
-            flat_no_image: card['flat-no-image'] ?? '',
-            range_with_image: card['range-with-image'] ?? '',
-            range_no_image: card['range-no-image'] ?? '',
-          },
           seo: {
             title: cat.seo?.title ?? '',
             description: cat.seo?.description ?? '',
@@ -176,7 +178,6 @@ export async function transformCombos(rawCombos, resolveImage) {
       includes: Array.isArray(c.includes) ? c.includes.map(String) : [],
       price: Number(c.price ?? 0),
       price_before: c.price_before !== null && c.price_before !== undefined ? Number(c.price_before) : '',
-      card: c.card ?? 'combo-card-pizza',
       slug: c.slug ?? '',
       seo: {
         title: c.seo?.title ?? '',
@@ -205,7 +206,6 @@ export async function transformPromotions(rawPromotions, resolveImage) {
       price: Number(p.price ?? 0),
       price_before: p.price_before !== null && p.price_before !== undefined ? Number(p.price_before) : '',
       valid_until: p.valid_until ?? '',
-      card: p.card ?? 'promotion-card-pizza',
       seo: {
         title: p.seo?.title ?? '',
         description: p.seo?.description ?? '',
@@ -259,55 +259,5 @@ export async function transformFlyers(rawFlyers, resolveImage) {
     delay_seconds: Number(rawFlyers?.delay_seconds ?? 5),
     show_once_per_session: Boolean(rawFlyers?.show_once_per_session ?? true),
     items,
-  };
-}
-
-export async function transformEnlaces(rawEnlaces, resolveImage) {
-  const meta = rawEnlaces?.meta ?? {};
-  const blocks = [];
-
-  for (const b of rawEnlaces?.blocks ?? []) {
-    const type = b.type ?? 'link';
-    blocks.push({
-      id: b.id ?? '',
-      type,
-      enabled: Boolean(b.enabled ?? true),
-      style: type === 'link' ? (b.style || 'default') : '',
-      label: b.label ?? '',
-      sublabel: b.sublabel ?? '',
-      icon: type === 'link' ? (b.icon || 'whatsapp') : '',
-      color: type === 'link' ? (b.color || 'default') : '',
-      href: b.href ?? '',
-      target: type === 'link' ? (b.target || '_self') : '',
-      title: b.title ?? '',
-      subtitle: b.subtitle ?? '',
-      description: b.description ?? '',
-      image_url: b.image_url ? await resolveImage(b.image_url, 'enlaces') : '',
-      accent: b.accent ?? (type === 'banner' ? '#ef4444' : ''),
-      cta_label: b.cta_label ?? '',
-      cta_href: b.cta_href ?? '',
-      cta_message: b.cta_message ?? '',
-      filter:
-        type === 'product-carousel'
-          ? b.filter || (b.category_filter ? 'category' : 'recommended')
-          : '',
-      category_filter: b.category_filter ?? '',
-      max_items: b.max_items ?? '',
-      provider: type === 'video' ? (b.provider || 'tiktok') : '',
-      video_id: b.video_id ?? '',
-      autoplay: b.autoplay ?? false,
-      muted: b.muted ?? false,
-      caption: b.caption ?? '',
-    });
-  }
-
-  return {
-    meta: {
-      title: meta.title ?? '',
-      tagline: meta.tagline ?? '',
-      logo_url: meta.logo_url ? await resolveImage(meta.logo_url, 'enlaces') : '',
-      theme: meta.theme ?? 'light',
-    },
-    blocks,
   };
 }

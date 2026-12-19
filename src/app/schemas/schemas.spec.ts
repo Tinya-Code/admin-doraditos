@@ -7,6 +7,7 @@ import { flyersSchema } from './flyers.schema';
 import { gallerySchema } from './gallery.schema';
 import { productsSchema } from './products.schema';
 import { promotionsSchema } from './promotions.schema';
+import { getSchema } from './registry';
 import { settingsSchema } from './settings.schema';
 
 /** Claves de los filtros declarados en el listado. */
@@ -136,5 +137,67 @@ describe('schemas · visibilidad condicional', () => {
     expect(strict?.type).toBe('boolean');
     expect(strict?.default).toBe(true);
     expect(strict?.section).toBe('hours');
+  });
+
+  it('enlaces ya no vive en el registro del admin (config local en Astro)', () => {
+    expect(getSchema('enlaces')).toBeUndefined();
+  });
+
+  it('categories soporta block-1..block-7 y no incluye diseño de tarjetas (card)', () => {
+    const blockField = findField(categoriesSchema.fields, 'block_id');
+    expect(blockField?.type).toBe('select');
+    if (blockField?.type === 'select') {
+      expect((blockField.options ?? []).map((o) => o.value)).toEqual([
+        'block-1',
+        'block-2',
+        'block-3',
+        'block-4',
+        'block-5',
+        'block-6',
+        'block-7',
+      ]);
+    }
+    expect(findField(categoriesSchema.fields, 'card')).toBeUndefined();
+    expect(findField(combosSchema.fields, 'card')).toBeUndefined();
+    expect(findField(promotionsSchema.fields, 'card')).toBeUndefined();
+  });
+
+  it('settings usa whatsapp_contacts internacional sin whatsapp.number y seo reducido', () => {
+    const wa = findGroup(settingsSchema.fields, 'whatsapp');
+    expect(findField(wa?.fields ?? [], 'number')).toBeUndefined();
+    const contacts = findField(settingsSchema.fields, 'whatsapp_contacts');
+    expect(contacts?.type).toBe('list');
+    if (contacts?.type === 'list') {
+      const keys = contacts.itemFields.map((f) => f.key);
+      expect(keys).toEqual(
+        expect.arrayContaining([
+          'id',
+          'label',
+          'role',
+          'country_code',
+          'number',
+          'is_primary',
+          'enabled',
+          'message_template',
+        ]),
+      );
+    }
+    const seo = findGroup(settingsSchema.fields, 'seo');
+    expect((seo?.fields ?? []).map((f) => f.key)).toEqual([
+      'site_name',
+      'title',
+      'description',
+      'og_image',
+    ]);
+  });
+
+  it('los campos de fecha y hora declaran su tipo date/time nativo', () => {
+    expect(findField(promotionsSchema.fields, 'valid_until')?.type).toBe('date');
+    const hours = findField(settingsSchema.fields, 'business_hours');
+    expect(hours?.type).toBe('list');
+    if (hours?.type === 'list') {
+      expect(findField(hours.itemFields, 'open')?.type).toBe('time');
+      expect(findField(hours.itemFields, 'close')?.type).toBe('time');
+    }
   });
 });
